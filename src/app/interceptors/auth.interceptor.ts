@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 /**
- * Adds the JWT to every outgoing API request and signs the user out
+ * Adds the JWT to authenticated API requests and signs the user out
  * when the backend answers 401 (expired or invalid token).
  */
 @Injectable()
@@ -26,7 +26,10 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
 
-    const token = this.authService.getToken();
+    // A previous session must not block the public login or registration calls.
+    const path = request.url.split(/[?#]/, 1)[0];
+    const isAuthCall = path.endsWith('/auth/login') || path.endsWith('/users/register');
+    const token = isAuthCall ? null : this.authService.getToken();
 
     const authRequest = token
       ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
@@ -34,10 +37,6 @@ export class AuthInterceptor implements HttpInterceptor {
 
     return next.handle(authRequest).pipe(
       catchError((error: HttpErrorResponse) => {
-
-        // A rejected login is not an expired session - leave it to the login page.
-        const isAuthCall = request.url.indexOf('/auth/login') !== -1 ||
-          request.url.indexOf('/users/register') !== -1;
 
         if (error.status === 401 && !isAuthCall) {
           this.authService.logout();
