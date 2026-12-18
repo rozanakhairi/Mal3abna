@@ -285,6 +285,13 @@ export class OwnerDashboardComponent implements OnInit {
 
   private changeStatus(booking: Booking, status: 'APPROVED' | 'REJECTED'): void {
 
+    if (this.updatingBookingId !== null || booking.status !== 'PENDING') {
+      return;
+    }
+    const action = status === 'APPROVED' ? 'Approve' : 'Reject';
+    if (!window.confirm(`${action} this booking for ${booking.fieldName}?`)) {
+      return;
+    }
     this.actionError = '';
     this.updatingBookingId = booking.id;
 
@@ -292,9 +299,11 @@ export class OwnerDashboardComponent implements OnInit {
 
       next: (updated) => {
         this.updatingBookingId = null;
-        this.bookings = this.bookings.map(item => item.id === booking.id
-          ? { ...item, status: (updated && updated.status ? updated.status : status).toUpperCase() }
-          : item);
+        if (updated?.id !== booking.id || updated.status?.toUpperCase() !== status) {
+          this.actionError = 'The server did not confirm the new booking status. Refresh and check before trying again.';
+          return;
+        }
+        this.bookings = this.bookings.map(item => item.id === booking.id ? { ...item, status } : item);
       },
 
       error: (error: HttpErrorResponse) => {
