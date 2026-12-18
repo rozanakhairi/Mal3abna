@@ -1,5 +1,117 @@
-/* You can add global styles to this file, and also import other style files */
-*{
-    box-sizing: border-box;
-    margin: 0;
+/* ---------------------------------------------------------------
+   Malabna - global styles and design tokens
+   The palette lives here once; components use var(--token).
+   --------------------------------------------------------------- */
+
+:root {
+  /* Brand */
+  --brand: var(--brand);
+  --brand-dark: var(--brand-dark);
+  --brand-deep: var(--brand-dark);
+  --brand-accent: var(--brand-dark);
+  --brand-light: var(--brand-light);
+  --brand-soft: var(--brand-soft);
+  --brand-soft-alt: var(--surface);
+
+  /* Ink and surfaces */
+  --ink: var(--ink);
+  --surface: var(--surface);
+  --surface-alt: var(--surface-alt);
+  --white: var(--white);
+
+  /* Text */
+  --text: var(--text);
+  --text-muted: var(--text-muted);
+  --text-soft: var(--text-soft);
+  --text-faint: var(--text-faint);
+
+  /* Lines */
+  --border: var(--border);
+  --border-strong: var(--border-strong);
+  --border-light: var(--border-light);
+
+  /* Status */
+  --success-bg: var(--success-bg);
+  --success-text: var(--success-text);
+  --warning-bg: var(--warning-bg);
+  --warning-text: var(--warning-text);
+  --danger: var(--danger);
+  --danger-bg: var(--danger-bg);
+  --danger-text: var(--danger-text);
+
+  /* Shape */
+  --radius-sm: 7px;
+  --radius: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 20px;
+  --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.05);
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+
+  /* Layout */
+  --page-padding: 8%;
+  --transition: 0.2s ease;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background-color: var(--white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Arabic wordmark uses a face that renders Arabic well */
+.arabic-logo {
+  font-family: 'Cairo', 'Segoe UI', sans-serif;
+}
+
+/* Shared helpers */
+.page-loading,
+.page-error,
+.page-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 40px 20px;
+}
+
+.page-error {
+  color: var(--danger);
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--brand-soft);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+  vertical-align: -3px;
+  margin-right: 8px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
