@@ -32,32 +32,55 @@ export class MyBookingsComponent implements OnInit {
     this.missingUserId = false;
     this.isLoading = true;
     this.errorMessage = '';
+    this.bookings = [];
 
     this.authService.resolveUserId().subscribe(playerId => {
       if (playerId === null) {
-        this.missingUserId = true;
-        this.isLoading = false;
-        this.bookings = [];
+        this.showMissingPlayer();
         return;
       }
       this.fetchBookings(playerId);
     });
   }
 
-  private fetchBookings(playerId: number): void {
+  private fetchBookings(playerId: number, canRefreshProfile = true): void {
     this.bookingService.getBookingsByPlayer(playerId).subscribe({
-
       next: (response) => {
-        this.bookings = (response || []).map(booking => this.withNormalizedStatus(booking));
         this.isLoading = false;
+        if (!Array.isArray(response)) {
+          this.errorMessage = 'The server did not return a bookings list. Try again.';
+          return;
+        }
+        this.bookings = response.map(booking => this.withNormalizedStatus(booking));
       },
-
       error: (error: HttpErrorResponse) => {
+        // A profile saved by an older session may no longer match the token.
+        if (error.status === 403 && canRefreshProfile) {
+          this.authService.refreshProfile(true).subscribe({
+            next: user => {
+              if (!user?.id) {
+                this.showMissingPlayer();
+              } else if (user.id !== playerId) {
+                this.fetchBookings(user.id, false);
+              } else {
+                this.isLoading = false;
+                this.errorMessage = this.describeError(error);
+              }
+            },
+            error: () => this.showMissingPlayer()
+          });
+          return;
+        }
         this.isLoading = false;
         this.errorMessage = this.describeError(error);
       }
-
     });
+  }
+
+  private showMissingPlayer(): void {
+    this.missingUserId = true;
+    this.isLoading = false;
+    this.bookings = [];
   }
 
   get totalBookings(): number {
