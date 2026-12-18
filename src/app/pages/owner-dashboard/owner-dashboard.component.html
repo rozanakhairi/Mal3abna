@@ -249,7 +249,7 @@
                   type="button"
                   class="btn-primary btn-sm"
                   (click)="approveBooking(booking)"
-                  [disabled]="updatingBookingId === booking.id">
+                  [disabled]="updatingBookingId !== null">
                   Approve
                 </button>
 
@@ -257,7 +257,7 @@
                   type="button"
                   class="btn-outline btn-sm reject-btn"
                   (click)="rejectBooking(booking)"
-                  [disabled]="updatingBookingId === booking.id">
+                  [disabled]="updatingBookingId !== null">
                   Reject
                 </button>
 
