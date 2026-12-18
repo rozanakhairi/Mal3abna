@@ -1,5 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { map } from 'rxjs/operators';
 
 import { Booking } from '../../models/booking.model';
 import { Field, FieldRequest } from '../../models/field.model';
@@ -24,6 +26,20 @@ export class OwnerDashboardComponent implements OnInit {
   actionError = '';
 
   missingUserId = false;
+  isResolvingProfile = false;
+
+  @ViewChild('fieldEditorHeading') private fieldEditorHeading?: ElementRef<HTMLElement>;
+
+  private revealFieldEditor(): void {
+    this.showForm = true;
+    requestAnimationFrame(() => {
+      const element = this.fieldEditorHeading?.nativeElement;
+      if (element) {
+        element.scrollIntoView({ block: 'center' });
+        element.focus({ preventScroll: true });
+      }
+    });
+  }
 
   // Create / edit form
   showForm = false;
@@ -47,20 +63,12 @@ export class OwnerDashboardComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private fieldService: FieldService,
-    private bookingService: BookingService
+    private bookingService: BookingService,
+    private router: Router
   ) { }
 
   ngOnInit(): void {
-
-    const ownerId = this.authService.getUserId();
-
-    if (ownerId === null) {
-      this.missingUserId = true;
-      return;
-    }
-
-    this.loadFields(ownerId);
-    this.loadBookings(ownerId);
+    this.reload(true);
   }
 
   // ------------------------------------------------------------------ loading
@@ -108,17 +116,38 @@ export class OwnerDashboardComponent implements OnInit {
     });
   }
 
-  reload(): void {
+  reload(verifySession = false): void {
+    this.isResolvingProfile = true;
+    const ownerId$ = verifySession || this.authService.getUserId() === null
+      ? this.authService.refreshProfile(true).pipe(map(user => {
+          if (user && user.role !== 'OWNER') {
+            this.router.navigateByUrl(this.authService.homeForRole(user.role));
+            return null;
+          }
+          return user?.id ?? null;
+        }))
+      : this.authService.resolveUserId();
 
-    const ownerId = this.authService.getUserId();
-
-    if (ownerId === null) {
-      this.missingUserId = true;
-      return;
-    }
-
-    this.loadFields(ownerId);
-    this.loadBookings(ownerId);
+    ownerId$.subscribe({
+      next: ownerId => {
+        this.isResolvingProfile = false;
+        this.missingUserId = ownerId === null;
+        if (ownerId !== null) {
+          this.loadFields(ownerId);
+          this.loadBookings(ownerId);
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isResolvingProfile = false;
+        this.missingUserId = true;
+        if (error.status === 403 && error.error?.message === 'Your account is not active') {
+          // The JWT filter does not report which inactive state applies.
+          // The unauthenticated login call can show the exact status.
+          this.authService.logout();
+          this.router.navigate(['/login'], { queryParams: { inactive: '1' } });
+        }
+      }
+    });
   }
 
   // --------------------------------------------------------------- statistics
@@ -134,6 +163,10 @@ export class OwnerDashboardComponent implements OnInit {
   // -------------------------------------------------------------- field form
 
   openCreateForm(): void {
+    if (this.showForm && this.editingId === null) {
+      this.revealFieldEditor();
+      return;
+    }
     this.editingId = null;
     this.formError = '';
     this.formMessage = '';
@@ -145,7 +178,7 @@ export class OwnerDashboardComponent implements OnInit {
       imageUrl: '',
       description: ''
     };
-    this.showForm = true;
+    this.revealFieldEditor();
   }
 
   openEditForm(field: Field): void {
@@ -160,7 +193,7 @@ export class OwnerDashboardComponent implements OnInit {
       imageUrl: field.imageUrl || '',
       description: field.description || ''
     };
-    this.showForm = true;
+    this.revealFieldEditor();
   }
 
   cancelForm(): void {
