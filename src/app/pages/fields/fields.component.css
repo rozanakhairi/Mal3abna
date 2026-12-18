@@ -1,291 +1,101 @@
-
-.fields-page {
-  padding: 60px 8%;
-  background-color: var(--surface);
-  min-height: 85vh;
+:host {
+  display: block;
 }
 
-/* Page Header */
-.page-header {
-  text-align: center;
-  margin-bottom: 40px;
+/* --------------------------------------------------------------- page intro */
+
+.page-intro {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(28px, 4vw, 48px) clamp(24px, 3vw, 36px);
 }
 
-.page-header span {
-  color: var(--brand);
-  font-weight: bold;
-  letter-spacing: 2px;
-  font-size: 13px;
+.page-intro .page-head {
+  margin-bottom: var(--space-6);
 }
 
-.page-header h1 {
-  color: var(--ink);
-  font-size: 40px;
-  margin: 12px 0;
-}
+/* ------------------------------------------------------------------ search */
 
-.page-header p {
-  color: var(--text-muted);
-  font-size: 15px;
-}
-
-/* Search Box */
 .search-box {
   display: flex;
-  gap: 12px;
-  max-width: 800px;
-  margin: 0 auto 55px;
+  gap: var(--space-3);
+  padding: 10px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 }
 
-.search-box input,
-.search-box select {
-  flex: 1;
-  padding: 15px;
-  border: 1px solid var(--border-strong);
-  border-radius: 9px;
-  background: white;
-  outline: none;
-  font-size: 14px;
-}
-
-.search-box input:focus,
-.search-box select:focus {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(22, 132, 91, 0.08);
-}
-
-/* Fields Heading */
-.fields-heading {
-  margin-bottom: 25px;
-}
-
-.fields-heading h2 {
-  color: var(--ink);
-  font-size: 25px;
-  margin-bottom: 5px;
-}
-
-.fields-heading span {
-  color: var(--text-soft);
-  font-size: 14px;
-}
-
-/* Fields Grid */
-.fields-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px;
-  align-items: stretch;
-}
-
-/* Field Card */
-.field-card {
-  background: white;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  display: flex;
-  flex-direction: column;
-}
-
-.field-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.11);
-}
-
-/* Field Image */
-.field-image {
-  height: 220px;
-  width: 100%;
-  background: var(--brand-soft);
+.search-field {
   position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.field-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.4s ease;
-}
-
-.field-card:hover .field-image img {
-  transform: scale(1.05);
-}
-
-.field-image span {
-  font-size: 65px;
-}
-
-/* Field Information */
-.field-info {
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
   flex: 1;
-}
-
-.sport-type {
-  color: var(--brand);
-  background: var(--brand-soft);
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  padding: 6px 10px;
-  border-radius: 20px;
-  width: fit-content;
-}
-
-.field-info h3 {
-  color: var(--ink);
-  font-size: 19px;
-  margin: 14px 0 9px;
-}
-
-.field-info p {
-  color: var(--text-muted);
-  font-size: 14px;
-  margin: 5px 0;
-}
-
-/* Price and Availability */
-.field-bottom {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 20px;
-  border-top: 1px solid var(--border-light);
+  color: var(--faint);
 }
 
-.field-bottom strong {
-  color: var(--ink);
-  font-size: 15px;
+.search-field lucide-icon {
+  position: absolute;
+  left: 14px;
+  pointer-events: none;
 }
 
-.field-bottom span {
-  color: var(--brand);
-  background: var(--brand-soft);
-  padding: 6px 9px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: bold;
-  white-space: nowrap;
+.search-field input {
+  padding-left: 42px;
+  border-color: transparent;
+  background: var(--surface);
 }
 
-/* No Results */
-.no-results {
-  color: var(--text-muted);
-  text-align: center;
-  grid-column: 1 / -1;
-  padding: 30px;
+.search-field input:hover,
+.search-field input:focus {
+  background: var(--white);
 }
 
-/* Error Message */
-.error-message {
-  color: var(--danger);
-  text-align: center;
-  margin: 20px 0;
+.search-select {
+  width: 220px;
+  flex: none;
 }
 
-/* Responsive Design */
-@media (max-width: 1200px) {
-  .fields-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.search-select select {
+  height: 46px;
 }
 
+/* ----------------------------------------------------------------- results */
 
-@media (max-width: 900px) {
-  .fields-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.results {
+  padding-block: clamp(24px, 3vw, 40px) clamp(40px, 5vw, 64px);
 }
 
-
-@media (max-width: 768px) {
-  .fields-page {
-    padding: 40px 5%;
-  }
-
-  .fields-grid {
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  }
-
-  .field-image {
-    height: 200px;
-  }
+.results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
 }
 
+.results-head h2 {
+  font-size: var(--fs-xl);
+}
 
-@media (max-width: 600px) {
+.results-count {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.results-count .sep {
+  margin: 0 6px;
+  color: var(--line-strong);
+}
+
+@media (max-width: 720px) {
   .search-box {
     flex-direction: column;
+    padding: var(--space-3);
   }
 
-  .page-header h1 {
-    font-size: 28px;
+  .search-select {
+    width: 100%;
   }
-
-  .fields-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Cards are links now, so keep the card look without link styling */
-.field-card {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.field-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.09);
-}
-
-.field-location {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.image-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--brand);
-}
-
-.availability-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: var(--brand);
-  color: var(--white);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  padding: 5px 10px;
-  border-radius: var(--radius-pill);
-}
-
-.availability-badge.unavailable {
-  background: var(--text-muted);
-}
-
-.details-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--brand);
-  font-size: 13px;
-  font-weight: 600;
 }
