@@ -6,6 +6,7 @@ import { Booking } from '../../models/booking.model';
 import { Field } from '../../models/field.model';
 import { AccountStatus, User } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
+import { BookingService } from '../../services/booking.service';
 import { AdminService, AdminStats } from '../../services/admin.service';
 
 type Tab = 'users' | 'fields' | 'bookings';
@@ -41,12 +42,17 @@ export class AdminDashboardComponent implements OnInit {
   pageSize = 8;
 
   updatingUserId: number | null = null;
+  updatingBookingId: number | null = null;
 
   readonly roles = ['PLAYER', 'OWNER', 'ADMIN'];
 
   readonly accountStatuses: AccountStatus[] = ['ACTIVE', 'PENDING', 'SUSPENDED'];
 
-  constructor(private adminService: AdminService, private authService: AuthService) { }
+  constructor(
+    private adminService: AdminService,
+    private authService: AuthService,
+    private bookingService: BookingService
+  ) { }
 
   ngOnInit(): void {
     this.loadAll();
@@ -284,6 +290,35 @@ export class AdminDashboardComponent implements OnInit {
         this.actionError = this.describeError(error, 'The account could not be deleted.');
       }
 
+    });
+  }
+
+  changeBookingStatus(booking: Booking, status: 'APPROVED' | 'REJECTED'): void {
+    if (this.updatingBookingId !== null || booking.status !== 'PENDING') {
+      return;
+    }
+    const action = status === 'APPROVED' ? 'Approve' : 'Reject';
+    if (!window.confirm(`${action} this booking for ${booking.fieldName}?`)) {
+      return;
+    }
+
+    this.actionMessage = '';
+    this.actionError = '';
+    this.updatingBookingId = booking.id;
+    this.bookingService.updateStatus(booking.id, status).subscribe({
+      next: updated => {
+        this.updatingBookingId = null;
+        if (updated?.id !== booking.id || updated.status?.toUpperCase() !== status) {
+          this.actionError = 'The server did not confirm the new booking status. Refresh and check before trying again.';
+          return;
+        }
+        this.bookings = this.bookings.map(item => item.id === booking.id ? { ...item, status } : item);
+        this.actionMessage = `Booking #${booking.id} ${status.toLowerCase()}.`;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.updatingBookingId = null;
+        this.actionError = this.describeError(error, 'The booking status could not be changed. Try again.');
+      }
     });
   }
 
