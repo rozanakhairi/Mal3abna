@@ -13,6 +13,12 @@ export interface Booking {
   status: string;
 }
 
+/** A slot the backend already counts as taken (PENDING or APPROVED). */
+export interface BookedSlot {
+  startTime: string;
+  endTime: string;
+}
+
 /**
  * Body sent to POST /api/bookings.
  * The backend takes the player from the JWT, so no playerId is sent.
