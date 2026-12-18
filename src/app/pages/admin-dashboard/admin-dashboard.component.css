@@ -234,3 +234,15 @@
     padding: 0 10px;
   }
 }
+
+.account-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@media (min-width: 761px) {
+  .account-controls { justify-content: flex-start; }
+}
