@@ -1,91 +1,114 @@
 <section class="bookings-page">
 
-  <div class="page-header">
-    <span>MY ACCOUNT</span>
-    <h1>My Bookings</h1>
-    <p>Track and manage your field booking requests.</p>
-  </div>
-
-  <div class="booking-stats">
-
-    <div class="stat-card">
-      <h3>{{ totalBookings }}</h3>
-      <p>Total Bookings</p>
-    </div>
-
-    <div class="stat-card">
-      <h3>{{ pendingBookings }}</h3>
-      <p>Pending</p>
-    </div>
-
-    <div class="stat-card">
-      <h3>{{ approvedBookings }}</h3>
-      <p>Approved</p>
-    </div>
-
-  </div>
-
-  <div class="booking-list">
-
-    <div class="list-heading">
-      <h2>Recent Bookings</h2>
-      <button type="button" class="refresh-btn" (click)="loadBookings()" [disabled]="isLoading">
-        <lucide-icon name="refresh-cw" [size]="16"></lucide-icon>
-        Refresh
-      </button>
-    </div>
-
-    <!-- Loading -->
-    <p class="empty-message" *ngIf="isLoading">
-      <span class="spinner"></span> Loading your bookings...
-    </p>
-
-    <!-- Error -->
-    <p class="error-message" *ngIf="!isLoading && errorMessage">
-      {{ errorMessage }}
-    </p>
-
-    <!-- The API does not tell the frontend which account id it is yet -->
-    <div class="empty-message" *ngIf="!isLoading && !errorMessage && missingUserId">
-      <h3>We could not load your bookings yet</h3>
-      <p>
-        Your account id is not part of the sign-in response, so the page cannot ask for your bookings.
-        Once the API returns the account id (or offers a "current user" endpoint), this list fills in by itself.
-      </p>
-    </div>
-
-    <!-- Empty -->
-    <p class="empty-message" *ngIf="!isLoading && !errorMessage && !missingUserId && bookings.length === 0">
-      You don't have any bookings yet.
-      <a routerLink="/fields" class="browse-link">Find a field</a>
-    </p>
-
-    <!-- List -->
-    <div
-      class="booking-card"
-      *ngFor="let booking of bookings">
-
-      <div class="booking-details">
-
-        <h3>{{ booking.fieldName }}</h3>
-
-        <p>
-          <lucide-icon name="calendar-days" [size]="15"></lucide-icon>
-          {{ formatDate(booking.bookingDate) }}
-        </p>
-
-        <p>
-          <lucide-icon name="clock" [size]="15"></lucide-icon>
-          {{ formatTime(booking.startTime) }} - {{ formatTime(booking.endTime) }}
-        </p>
-
+  <div class="page-intro">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">My account</span>
+          <h1>My bookings</h1>
+          <p>Track every request you have sent and see where each one stands.</p>
+        </div>
       </div>
 
-      <div
-        class="booking-status"
-        [ngClass]="statusClass(booking.status)">
+      <div class="stats-grid">
 
-        {{ booking.status }}
+        <div class="stat-card">
+          <span class="stat-label">Total bookings</span>
+          <h3>{{ totalBookings }}</h3>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">Pending</span>
+          <h3>{{ pendingBookings }}</h3>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">Approved</span>
+          <h3>{{ approvedBookings }}</h3>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="container list-wrap">
+
+    <div class="list-card">
+
+      <div class="list-heading">
+        <h2>Recent bookings</h2>
+        <button type="button" class="btn-outline btn-sm" (click)="loadBookings()" [disabled]="isLoading">
+          <lucide-icon name="refresh-cw" [size]="15"></lucide-icon>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <p class="loading-line" *ngIf="isLoading">
+        <span class="spinner"></span> Loading your bookings...
+      </p>
+
+      <!-- Error -->
+      <div class="state state-error" *ngIf="!isLoading && errorMessage">
+        <span class="state-icon">
+          <lucide-icon name="circle-alert" [size]="24"></lucide-icon>
+        </span>
+        <h3>We could not load your bookings</h3>
+        <p>{{ errorMessage }}</p>
+      </div>
+
+      <!-- The API does not tell the frontend which account id it is yet -->
+      <div class="state" *ngIf="!isLoading && !errorMessage && missingUserId">
+        <span class="state-icon">
+          <lucide-icon name="user-round" [size]="24"></lucide-icon>
+        </span>
+        <h3>We could not load your bookings yet</h3>
+        <p>
+          Your account id is not part of the sign-in response, so the page cannot ask for your bookings.
+          Once the API returns the account id (or offers a "current user" endpoint), this list fills in by itself.
+        </p>
+      </div>
+
+      <!-- Empty -->
+      <div class="state" *ngIf="!isLoading && !errorMessage && !missingUserId && bookings.length === 0">
+        <span class="state-icon">
+          <lucide-icon name="calendar-days" [size]="24"></lucide-icon>
+        </span>
+        <h3>No bookings yet</h3>
+        <p>Find a pitch you like and your first request will show up here.</p>
+        <a routerLink="/fields" class="btn-primary btn-sm">Find a field</a>
+      </div>
+
+      <!-- List -->
+      <div class="booking-rows" *ngIf="!isLoading && !errorMessage && !missingUserId && bookings.length > 0">
+
+        <div class="booking-card" *ngFor="let booking of bookings">
+
+          <div class="booking-details">
+            <h3>{{ booking.fieldName }}</h3>
+
+            <div class="booking-meta">
+              <p>
+                <lucide-icon name="calendar-days" [size]="15"></lucide-icon>
+                {{ formatDate(booking.bookingDate) }}
+              </p>
+
+              <p>
+                <lucide-icon name="clock" [size]="15"></lucide-icon>
+                {{ formatTime(booking.startTime) }} - {{ formatTime(booking.endTime) }}
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="status-pill"
+            [ngClass]="statusClass(booking.status)">
+
+            {{ booking.status }}
+
+          </div>
+
+        </div>
 
       </div>
 
