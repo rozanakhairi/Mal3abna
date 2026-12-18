@@ -57,16 +57,13 @@
         <p>{{ errorMessage }}</p>
       </div>
 
-      <!-- The API does not tell the frontend which account id it is yet -->
       <div class="state" *ngIf="!isLoading && !errorMessage && missingUserId">
         <span class="state-icon">
           <lucide-icon name="user-round" [size]="24"></lucide-icon>
         </span>
         <h3>We could not load your bookings yet</h3>
-        <p>
-          Your account id is not part of the sign-in response, so the page cannot ask for your bookings.
-          Once the API returns the account id (or offers a "current user" endpoint), this list fills in by itself.
-        </p>
+        <p>We could not read your profile. Try again, or sign out and sign back in.</p>
+        <button type="button" class="btn-primary btn-sm" (click)="loadBookings()">Try again</button>
       </div>
 
       <!-- Empty -->
