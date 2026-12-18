@@ -1,7 +1,7 @@
 
 .dashboard-page {
   padding: 55px 8%;
-  background: #f8fbf9;
+  background: var(--surface-alt);
   min-height: 650px;
 }
 
@@ -15,24 +15,24 @@
 }
 
 .dashboard-header span {
-  color: #16845b;
+  color: var(--brand);
   font-size: 12px;
   font-weight: bold;
   letter-spacing: 2px;
 }
 
 .dashboard-header h1 {
-  color: #173d32;
+  color: var(--ink);
   margin: 12px 0;
 }
 
 .dashboard-header p {
-  color: #777;
+  color: var(--text-muted);
 }
 
 .add-btn,
 .approve-btn {
-  background: #16845b;
+  background: var(--brand);
   color: white;
   border: none;
   padding: 12px 20px;
@@ -42,7 +42,7 @@
 
 .add-btn:hover,
 .approve-btn:hover {
-  background: #116b49;
+  background: var(--brand-dark);
 }
 
 .dashboard-stats {
@@ -56,17 +56,17 @@
 .owner-field,
 .request-card {
   background: white;
-  border: 1px solid #e8eee9;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 23px;
 }
 
 .stat-card span {
-  color: #777;
+  color: var(--text-muted);
 }
 
 .stat-card h2 {
-  color: #16845b;
+  color: var(--brand);
   font-size: 30px;
 }
 
@@ -75,7 +75,7 @@
 }
 
 .dashboard-section h2 {
-  color: #173d32;
+  color: var(--ink);
   margin-bottom: 20px;
 }
 
@@ -90,22 +90,22 @@
 
 .owner-field h3,
 .request-card h3 {
-  color: #173d32;
+  color: var(--ink);
   margin-top: 0;
 }
 
 .owner-field p,
 .request-card p {
-  color: #777;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .owner-field strong {
-  color: #16845b;
+  color: var(--brand);
 }
 
 .field-active {
-  color: #16845b;
+  color: var(--brand);
   font-size: 12px;
   font-weight: bold;
 }
@@ -130,14 +130,14 @@
 
 /* Approved Booking */
 .request-status.approved {
-  background: #d4edda;
-  color: #155724;
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 /* Rejected Booking */
 .request-status.rejected {
-  background: #f8d7da;
-  color: #721c24;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .request-actions {
@@ -147,7 +147,7 @@
 
 .reject-btn {
   background: #ffe5e5;
-  color: #c34242;
+  color: var(--danger);
   border: none;
   padding: 12px 18px;
   border-radius: 7px;
@@ -166,5 +166,209 @@
   .request-card {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+/* ------------------------------------------------ New elements on this page */
+
+.add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.notice-card {
+  background: var(--warning-bg);
+  border: 1px solid #ffe5a3;
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 30px;
+}
+
+.notice-card h3 {
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.notice-card p {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 720px;
+}
+
+.field-form {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field.wide {
+  grid-column: 1 / -1;
+}
+
+.form-field span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.form-field input,
+.form-field textarea {
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--ink);
+  resize: vertical;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(22, 132, 91, 0.12);
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.cancel-btn {
+  background: var(--white);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.cancel-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.form-error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-top: 16px;
+}
+
+.form-success {
+  color: var(--success-text);
+  background: var(--success-bg);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.owner-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.owner-field-main p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+.field-active.inactive {
+  background: var(--border-strong);
+  color: var(--text);
+}
+
+.field-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.icon-btn.danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.request-main p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+.player-slot {
+  color: var(--text-faint);
+  font-style: italic;
+  font-size: 12px;
+}
+
+.loading-line,
+.empty-line {
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 12px 0;
+}
+
+.reject-btn:disabled,
+.approve-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (max-width: 700px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-field {
+    align-items: flex-start;
   }
 }
