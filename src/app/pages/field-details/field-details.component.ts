@@ -28,8 +28,12 @@ export class FieldDetailsComponent implements OnInit {
   bookingError = '';
   isBooking = false;
 
-  // Dates must be picked from today onwards, in the visitor's own timezone
-  readonly today = FieldDetailsComponent.localToday();
+  private static readonly pitchClock = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+
+  get today(): string { return FieldDetailsComponent.cairoDateTime().date; }
 
   constructor(
     private route: ActivatedRoute,
@@ -56,6 +60,7 @@ export class FieldDetailsComponent implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
     this.notFound = false;
+    this.field = null;
 
     this.fieldService.getFieldById(id).subscribe({
 
@@ -63,10 +68,8 @@ export class FieldDetailsComponent implements OnInit {
 
         this.isLoading = false;
 
-        // The backend answers 200 with an empty body when the field does not exist
-        if (!response || (response as Field).id === undefined) {
-          this.field = null;
-          this.notFound = true;
+        if (!response || response.id !== id) {
+          this.errorMessage = 'The server did not return this field. Try again.';
           return;
         }
 
@@ -105,11 +108,12 @@ export class FieldDetailsComponent implements OnInit {
   }
 
   book(): void {
+    if (this.isBooking) { return; }
 
     this.bookingMessage = '';
     this.bookingError = '';
 
-    if (!this.field) {
+    if (!this.field || !this.field.available) {
       return;
     }
 
@@ -122,6 +126,12 @@ export class FieldDetailsComponent implements OnInit {
 
     if (!this.bookingDate || !this.startTime || !this.endTime) {
       this.bookingError = 'Please choose a date, a start time and an end time.';
+      return;
+    }
+
+    const now = FieldDetailsComponent.cairoDateTime();
+    if (this.bookingDate < now.date || (this.bookingDate === now.date && this.startTime <= now.time)) {
+      this.bookingError = 'Choose a time that has not passed (Egypt time).';
       return;
     }
 
@@ -158,6 +168,12 @@ export class FieldDetailsComponent implements OnInit {
 
       error: (error: HttpErrorResponse) => {
         this.isBooking = false;
+        if (error.status === 409 && error.error?.message === 'Field is not available' && this.field) {
+          this.field = { ...this.field, available: false };
+        } else if (error.status === 404) {
+          this.field = null;
+          this.notFound = true;
+        }
         this.bookingError = this.describeError(error);
       }
 
@@ -171,7 +187,9 @@ export class FieldDetailsComponent implements OnInit {
     }
 
     if (error.status === 409) {
-      return 'This field is already booked at that time. Please pick another slot.';
+      return error.error?.message === 'This field is already booked at this time'
+        ? 'This field is already booked at that time. Please pick another slot.'
+        : 'That slot could not be booked. Refresh the field before trying again.';
     }
 
     if (error.status === 403) {
@@ -184,13 +202,6 @@ export class FieldDetailsComponent implements OnInit {
 
     if (error.status === 400) {
       return 'Please check the date and the times you entered.';
-    }
-
-    // No ControllerAdvice yet, so an error body may be empty
-    const body = error.error;
-
-    if (body && typeof body === 'object' && typeof body.message === 'string' && body.message) {
-      return body.message;
     }
 
     return 'The booking could not be sent. Please try again.';
@@ -214,12 +225,9 @@ export class FieldDetailsComponent implements OnInit {
     return hours * 60 + minutes;
   }
 
-  private static localToday(): string {
-
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-
-    return `${now.getFullYear()}-${month}-${day}`;
+  private static cairoDateTime(): { date: string; time: string } {
+    const parts = this.pitchClock.formatToParts(new Date());
+    const value = (key: string) => parts.find(part => part.type === key)?.value;
+    return { date: `${value('year')}-${value('month')}-${value('day')}`, time: `${value('hour')}:${value('minute')}` };
   }
 }
