@@ -32,6 +32,7 @@ export class RegisterComponent {
   ) { }
 
   register(): void {
+    if (this.isLoading) { return; }
 
     this.message = '';
     this.errorMessage = '';
@@ -41,11 +42,21 @@ export class RegisterComponent {
       return;
     }
 
+    const accountInput = { ...this.user, email: this.user.email.trim(), fullName: this.user.fullName.trim(), phone: this.user.phone.trim() };
+    if (!accountInput.fullName || !accountInput.phone) {
+      this.errorMessage = 'Enter your name and phone number.';
+      return;
+    }
     this.isLoading = true;
 
-    this.authService.register(this.user).subscribe({
+    this.authService.register(accountInput).subscribe({
 
       next: (account) => {
+        if (!account || !Number.isSafeInteger(account.id) || account.id <= 0) {
+          this.isLoading = false;
+          this.errorMessage = 'The server did not confirm your new account. Try signing in before registering again.';
+          return;
+        }
         if (account.status === 'PENDING') {
           this.isLoading = false;
           this.router.navigate(['/login'], {
@@ -55,13 +66,17 @@ export class RegisterComponent {
         }
         // Active accounts can sign in straight away.
         this.authService.login({
-          email: this.user.email,
-          password: this.user.password
+          email: accountInput.email,
+          password: accountInput.password
         }).subscribe({
 
           next: (response) => {
-            this.authService.saveLoginData(response);
             this.isLoading = false;
+            if (!response?.token || !response.role) {
+              this.router.navigate(['/login'], { queryParams: { message: 'Account created. Please sign in.' } });
+              return;
+            }
+            this.authService.saveLoginData(response);
             this.router.navigateByUrl(this.authService.homeForRole(response.role));
           },
 
@@ -90,13 +105,9 @@ export class RegisterComponent {
     }
 
     if (error.status === 409) {
-      return 'This email is already registered. Try signing in instead.';
-    }
-
-    const body = error.error;
-
-    if (body && typeof body === 'object' && typeof body.message === 'string' && body.message) {
-      return body.message;
+      return error.error?.message === 'Email already exists'
+        ? 'This email is already registered. Try signing in instead.'
+        : 'Could not create this account. Try signing in if you already registered.';
     }
 
     return 'Registration failed. Please check your details and try again.';
