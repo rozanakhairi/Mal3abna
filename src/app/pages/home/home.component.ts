@@ -30,8 +30,12 @@ export class HomeComponent implements OnInit {
     this.fieldService.getAvailableFields().subscribe({
 
       next: (fields) => {
-        this.featuredFields = (fields || []).slice(0, 3);
         this.isLoading = false;
+        if (!Array.isArray(fields)) {
+          this.errorMessage = 'The server did not return a field list. Try again.';
+          return;
+        }
+        this.featuredFields = fields.slice(0, 3);
       },
 
       error: () => {
