@@ -1,187 +1,93 @@
-
-.bookings-page {
-  min-height: 85vh;
-  padding: 60px 8%;
-  background-color: var(--surface);
+:host {
+  display: block;
 }
 
-.page-header {
-  text-align: center;
-  margin-bottom: 40px;
+.page-intro {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(28px, 4vw, 48px);
 }
 
-.page-header span {
-  color: var(--brand);
-  font-size: 13px;
-  font-weight: bold;
-  letter-spacing: 2px;
+.page-intro .page-head {
+  margin-bottom: var(--space-6);
 }
 
-.page-header h1 {
-  color: var(--ink);
-  font-size: 36px;
-  margin: 12px 0;
+.list-wrap {
+  padding-block: clamp(24px, 3vw, 40px) clamp(40px, 5vw, 64px);
 }
 
-.page-header p {
-  color: var(--text-muted);
-}
-
-.booking-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  max-width: 850px;
-  margin: 0 auto 45px;
-}
-
-.stat-card {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  text-align: center;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-}
-
-.stat-card h3 {
-  color: var(--brand);
-  font-size: 30px;
-  margin: 0 0 8px;
-}
-
-.stat-card p {
-  color: var(--text-muted);
-  margin: 0;
-}
-
-.booking-list {
-  max-width: 850px;
-  margin: auto;
-}
-
-.booking-list h2 {
-  color: var(--ink);
-  margin-bottom: 20px;
-}
-
-.booking-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  margin-bottom: 15px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-}
-
-.booking-details h3 {
-  color: var(--ink);
-  margin: 0 0 12px;
-}
-
-.booking-details p {
-  color: var(--text-muted);
-  font-size: 14px;
-  margin: 7px 0;
-}
-
-.booking-status {
-  padding: 9px 16px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.booking-status.pending {
-  background: var(--warning-bg);
-  color: var(--warning-text);
-}
-
-.booking-status.approved {
-  background: var(--success-bg);
-  color: var(--success-text);
-}
-
-.booking-status.rejected {
-  background: var(--danger-bg);
-  color: var(--danger-text);
-}
-
-.empty-message {
-  text-align: center;
-  color: var(--text-muted);
-  padding: 30px;
-}
-
-@media (max-width: 600px) {
-  .booking-stats {
-    grid-template-columns: 1fr;
-  }
-
-  .booking-card {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+.list-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: clamp(16px, 2.4vw, 24px);
 }
 
 .list-heading {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 20px;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--space-4);
 }
 
 .list-heading h2 {
-  margin: 0;
+  font-size: var(--fs-lg);
 }
 
-.refresh-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--white);
-  border: 1px solid var(--border);
-  color: var(--ink);
-  padding: 9px 14px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  cursor: pointer;
+.booking-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-.refresh-btn:hover {
-  border-color: var(--brand);
-  color: var(--brand);
-}
-
-.refresh-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.booking-details p {
+.booking-card {
   display: flex;
   align-items: center;
-  gap: 7px;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  transition: border-color var(--transition), background var(--transition);
 }
 
-.empty-message h3 {
-  color: var(--ink);
-  margin-bottom: 8px;
+.booking-card:hover {
+  border-color: var(--line-strong);
+  background: var(--brand-softer);
 }
 
-.empty-message p {
-  max-width: 520px;
-  margin: 0 auto;
-  line-height: 1.7;
-}
-
-.browse-link {
-  display: inline-block;
-  margin-top: 12px;
-  color: var(--brand);
+.booking-details h3 {
+  font-size: var(--fs-base);
   font-weight: 600;
-  text-decoration: none;
+}
+
+.booking-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: 6px;
+}
+
+.booking-meta p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.booking-card .status-pill {
+  text-transform: capitalize;
+}
+
+@media (max-width: 560px) {
+  .booking-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
