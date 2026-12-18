@@ -190,6 +190,24 @@
     text-align: left;
   }
 
+  .data-table td[data-label='Actions'] .icon-btn {
+    width: auto;
+    height: 34px;
+    padding: 0 12px;
+    gap: 6px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--danger);
+    border-color: rgba(180, 35, 24, 0.28);
+    background: var(--danger-bg);
+  }
+
+  .data-table td[data-label='Actions'] .icon-btn::after {
+    content: 'Delete';
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+
   .data-table td.cell-strong {
     font-size: var(--fs-md);
   }
