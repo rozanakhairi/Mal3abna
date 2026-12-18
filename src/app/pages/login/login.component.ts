@@ -30,6 +30,8 @@ export class LoginComponent {
     const incoming = this.route.snapshot.queryParamMap.get('message');
     if (this.route.snapshot.queryParamMap.has('inactive')) {
       this.errorMessage = 'Your account is not active. Sign in to check its current status.';
+    } else if (this.route.snapshot.queryParamMap.has('expired')) {
+      this.errorMessage = 'Your session ended. Please sign in again.';
     }
 
     if (incoming) {
@@ -38,6 +40,7 @@ export class LoginComponent {
   }
 
   login(): void {
+    if (this.isLoading) { return; }
 
     this.message = '';
     this.errorMessage = '';
@@ -47,8 +50,12 @@ export class LoginComponent {
 
       next: (response) => {
 
-        this.authService.saveLoginData(response);
         this.isLoading = false;
+        if (!response?.token || !response.role) {
+          this.errorMessage = 'The server did not confirm your sign-in. Try again.';
+          return;
+        }
+        this.authService.saveLoginData(response);
 
         // Go back where the visitor was headed, otherwise to the page for their role
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
@@ -73,7 +80,7 @@ export class LoginComponent {
       return 'Could not reach the server. Check your connection and try again.';
     }
 
-    if (error.status === 401 || error.status === 400) {
+    if (error.status === 401) {
       return 'Invalid email or password.';
     }
 
@@ -88,8 +95,8 @@ export class LoginComponent {
       return 'Your account is not active. Contact the site admin if you need help.';
     }
 
-    if (body && typeof body === 'object' && typeof body.message === 'string' && body.message) {
-      return body.message;
+    if (error.status === 400) {
+      return 'Could not sign in right now. Check your details and try again.';
     }
 
     return 'Login failed. Please check your email and password.';
