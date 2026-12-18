@@ -1,7 +1,7 @@
 
 .details-page {
   min-height: 85vh;
-  background: #f5f9f6;
+  background: var(--surface);
   padding: 45px 8% 70px;
 }
 
@@ -16,12 +16,12 @@
   gap: 10px;
   align-items: center;
   margin-bottom: 25px;
-  color: #999;
+  color: var(--text-faint);
   font-size: 13px;
 }
 
 .breadcrumb a {
-  color: #16845b;
+  color: var(--brand);
   text-decoration: none;
   font-weight: 600;
 }
@@ -37,7 +37,7 @@
   border-radius: 18px;
   overflow: hidden;
   position: relative;
-  background: #e4f2e9;
+  background: var(--brand-soft);
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
 }
 
@@ -61,7 +61,7 @@
   bottom: 20px;
   left: 20px;
   background: white;
-  color: #16845b;
+  color: var(--brand);
   padding: 9px 16px;
   border-radius: 7px;
   font-size: 12px;
@@ -94,26 +94,26 @@
 }
 
 .section-label {
-  color: #16845b;
+  color: var(--brand);
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1.5px;
 }
 
 .field-heading h1 {
-  color: #173d32;
+  color: var(--ink);
   font-size: 32px;
   margin: 12px 0;
 }
 
 .field-location {
-  color: #777;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .availability {
-  color: #16845b;
-  background: #e8f5ed;
+  color: var(--brand);
+  background: var(--brand-soft);
   padding: 9px 13px;
   border-radius: 20px;
   font-size: 12px;
@@ -122,26 +122,26 @@
 }
 
 .availability.unavailable {
-  color: #c0392b;
+  color: var(--danger);
   background: #fdecea;
 }
 
 .info-divider {
   height: 1px;
-  background: #eee;
+  background: var(--border-light);
   margin: 28px 0;
 }
 
 /* About */
 .about-section h2,
 .features-section h2 {
-  color: #173d32;
+  color: var(--ink);
   font-size: 20px;
   margin-bottom: 15px;
 }
 
 .about-section p {
-  color: #777;
+  color: var(--text-muted);
   font-size: 14px;
   line-height: 1.9;
 }
@@ -162,8 +162,8 @@
   align-items: center;
   gap: 13px;
   padding: 17px;
-  background: #f7faf8;
-  border: 1px solid #edf2ee;
+  background: var(--surface-alt);
+  border: 1px solid var(--brand-soft);
   border-radius: 10px;
 }
 
@@ -171,7 +171,7 @@
   width: 42px;
   height: 42px;
   border-radius: 9px;
-  background: #e8f5ed;
+  background: var(--brand-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -186,12 +186,12 @@
 }
 
 .feature-item small {
-  color: #999;
+  color: var(--text-faint);
   font-size: 11px;
 }
 
 .feature-item strong {
-  color: #173d32;
+  color: var(--ink);
   font-size: 13px;
 }
 
@@ -206,7 +206,7 @@
 }
 
 .booking-label {
-  color: #16845b;
+  color: var(--brand);
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1.5px;
@@ -217,29 +217,29 @@
 }
 
 .booking-price strong {
-  color: #173d32;
+  color: var(--ink);
   font-size: 30px;
 }
 
 .booking-price span {
-  color: #888;
+  color: var(--text-soft);
   font-size: 13px;
 }
 
 .booking-divider {
   height: 1px;
-  background: #eee;
+  background: var(--border-light);
   margin-bottom: 23px;
 }
 
 .booking-card h3 {
-  color: #173d32;
+  color: var(--ink);
   font-size: 19px;
   margin-bottom: 10px;
 }
 
 .booking-card p {
-  color: #888;
+  color: var(--text-soft);
   font-size: 13px;
   line-height: 1.7;
   margin-bottom: 22px;
@@ -248,7 +248,7 @@
 .book-btn {
   width: 100%;
   padding: 15px;
-  background: #16845b;
+  background: var(--brand);
   color: white;
   border: none;
   border-radius: 9px;
@@ -259,17 +259,17 @@
 }
 
 .book-btn:hover:not(:disabled) {
-  background: #116b49;
+  background: var(--brand-dark);
 }
 
 .book-btn:disabled {
-  background: #aaa;
+  background: var(--text-faint);
   cursor: not-allowed;
 }
 
 .booking-note {
   display: block;
-  color: #999;
+  color: var(--text-faint);
   font-size: 11px;
   text-align: center;
   margin-top: 15px;
@@ -280,11 +280,11 @@
 .status-message {
   text-align: center;
   padding: 40px;
-  color: #16845b;
+  color: var(--brand);
 }
 
 .error-message {
-  color: #c0392b;
+  color: var(--danger);
 }
 
 /* Responsive */
@@ -341,4 +341,122 @@
   .field-information {
     padding: 20px;
   }
+}
+
+/* ---------------------------------------------------------------- Booking form */
+
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 18px 0 4px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.form-field span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.form-field input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--white);
+}
+
+.form-field input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(22, 132, 91, 0.12);
+}
+
+.time-row {
+  display: flex;
+  gap: 12px;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--brand-soft);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+}
+
+.total-row span {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.total-row strong {
+  color: var(--brand);
+  font-size: 16px;
+}
+
+.booking-feedback {
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.booking-feedback.success {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.booking-feedback.error {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.unavailable-note {
+  font-size: 13px;
+  color: var(--danger);
+  margin: 10px 0;
+}
+
+/* ---------------------------------------------------------------- Not found */
+
+.status-message.not-found {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 60px 20px;
+}
+
+.status-message.not-found h2 {
+  color: var(--ink);
+  margin: 14px 0 8px;
+}
+
+.status-message.not-found p {
+  margin-bottom: 18px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
 }
