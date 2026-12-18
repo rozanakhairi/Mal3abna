@@ -23,25 +23,20 @@
       <span class="spinner"></span> Loading the dashboard...
     </p>
 
-    <div class="state state-error" *ngIf="!isLoading && errorMessage">
-      <span class="state-icon">
-        <lucide-icon name="circle-alert" [size]="24"></lucide-icon>
-      </span>
-      <h3>We could not load the dashboard</h3>
-      <p>{{ errorMessage }}</p>
-    </div>
-
-    <ng-container *ngIf="!isLoading && !errorMessage">
+    <ng-container *ngIf="!isLoading">
+      <p class="notice notice-error" role="alert" *ngIf="dataErrors.stats">
+        {{ dataErrors.stats }} You can still use the tabs below.
+      </p>
 
       <!-- Dashboard Statistics -->
-      <div class="stats-grid">
+      <div class="stats-grid" *ngIf="!dataErrors.stats">
 
         <div class="stat-card">
           <span class="stat-label">Total users</span>
           <h2>{{ stats.totalUsers }}</h2>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-card" *ngIf="!dataErrors.users">
           <span class="stat-label">Total owners</span>
           <h2>{{ totalOwners }}</h2>
         </div>
@@ -82,7 +77,10 @@
       </div>
 
       <!-- Users -->
-      <div class="table-wrap" *ngIf="activeTab === 'users'">
+      <p class="notice notice-error" role="alert" *ngIf="activeTab === 'users' && dataErrors.users">
+        {{ dataErrors.users }} Use Refresh to try again.
+      </p>
+      <div class="table-wrap" *ngIf="activeTab === 'users' && !dataErrors.users">
 
         <div class="table-scroll">
           <table class="data-table">
@@ -156,7 +154,10 @@
       </div>
 
       <!-- Fields -->
-      <div class="table-wrap" *ngIf="activeTab === 'fields'">
+      <p class="notice notice-error" role="alert" *ngIf="activeTab === 'fields' && dataErrors.fields">
+        {{ dataErrors.fields }} Use Refresh to try again.
+      </p>
+      <div class="table-wrap" *ngIf="activeTab === 'fields' && !dataErrors.fields">
 
         <div class="table-scroll">
           <table class="data-table">
@@ -200,7 +201,10 @@
       </div>
 
       <!-- Bookings -->
-      <div class="table-wrap" *ngIf="activeTab === 'bookings'">
+      <p class="notice notice-error" role="alert" *ngIf="activeTab === 'bookings' && dataErrors.bookings">
+        {{ dataErrors.bookings }} Use Refresh to try again.
+      </p>
+      <div class="table-wrap" *ngIf="activeTab === 'bookings' && !dataErrors.bookings">
 
         <div class="table-scroll">
           <table class="data-table">
