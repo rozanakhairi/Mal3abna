@@ -1,240 +1,248 @@
-
 <section class="details-page">
+  <div class="container">
 
-  <!-- Loading Message -->
-  <div class="status-message" *ngIf="isLoading">
-    Loading field details...
-  </div>
-
-  <!-- Error Message -->
-  <div class="status-message error-message" *ngIf="errorMessage">
-    {{ errorMessage }}
-  </div>
-
-  <!-- Field does not exist (the backend answers 200 with an empty body) -->
-  <div class="status-message not-found" *ngIf="notFound && !isLoading">
-    <lucide-icon name="circle-alert" [size]="34"></lucide-icon>
-    <h2>This field could not be found</h2>
-    <p>It may have been removed by its owner.</p>
-    <a routerLink="/fields" class="back-link">
-      <lucide-icon name="arrow-left" [size]="16"></lucide-icon>
-      Back to all fields
-    </a>
-  </div>
-
-  <!-- Field Details -->
-  <div class="details-content" *ngIf="field && !isLoading">
-
-    <!-- Breadcrumb -->
-    <div class="breadcrumb">
-      <a routerLink="/fields">Fields</a>
-      <span>/</span>
-      <span>{{ field.name }}</span>
+    <!-- Loading Message -->
+    <div class="state" *ngIf="isLoading">
+      <span class="state-icon">
+        <lucide-icon name="trophy" [size]="24"></lucide-icon>
+      </span>
+      <h3>Loading field details</h3>
+      <p>One moment while we pull the pitch information.</p>
     </div>
 
-    <!-- Main Field Image -->
-    <div class="details-image">
+    <!-- Error Message -->
+    <div class="state state-error" *ngIf="!isLoading && errorMessage">
+      <span class="state-icon">
+        <lucide-icon name="circle-alert" [size]="24"></lucide-icon>
+      </span>
+      <h3>We could not load this field</h3>
+      <p>{{ errorMessage }}</p>
+      <a routerLink="/fields" class="btn-outline btn-sm">
+        <lucide-icon name="arrow-left" [size]="16"></lucide-icon>
+        Back to all fields
+      </a>
+    </div>
 
-      <img
-        *ngIf="field.imageUrl"
-        [src]="field.imageUrl"
-        [alt]="field.name">
+    <!-- Field does not exist (the backend answers 200 with an empty body) -->
+    <div class="state" *ngIf="notFound && !isLoading && !errorMessage">
+      <span class="state-icon">
+        <lucide-icon name="circle-alert" [size]="24"></lucide-icon>
+      </span>
+      <h3>This field could not be found</h3>
+      <p>It may have been removed by its owner.</p>
+      <a routerLink="/fields" class="btn-outline btn-sm">
+        <lucide-icon name="arrow-left" [size]="16"></lucide-icon>
+        Back to all fields
+      </a>
+    </div>
 
-      <div class="image-placeholder" *ngIf="!field.imageUrl">
-        <lucide-icon name="trophy" [size]="48"></lucide-icon>
+    <!-- Field Details -->
+    <div class="details-content" *ngIf="field && !isLoading">
+
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a routerLink="/fields">Fields</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">{{ field.name }}</span>
+      </nav>
+
+      <!-- Main Field Image -->
+      <div class="details-image">
+
+        <img
+          *ngIf="field.imageUrl"
+          [src]="field.imageUrl"
+          [alt]="field.name">
+
+        <div class="image-placeholder" *ngIf="!field.imageUrl">
+          <lucide-icon name="trophy" [size]="44"></lucide-icon>
+        </div>
+
+        <span class="image-sport">{{ field.sportType | uppercase }}</span>
+
       </div>
 
-      <span class="image-sport">
-        {{ field.sportType | uppercase }}
-      </span>
-
-    </div>
-
-    <!-- Details Layout -->
-    <div class="details-layout">
-
-      <!-- Field Information -->
-      <div class="field-information">
-
-        <div class="field-heading">
-
-          <div class="field-title">
-            <span class="section-label">
-              MALABNA SPORTS FACILITIES
-            </span>
-
-            <h1>{{ field.name }}</h1>
-
-            <p class="field-location">
-              <lucide-icon name="map-pin" [size]="18"></lucide-icon>
-              {{ field.location }}
-            </p>
-          </div>
-
-          <span
-            class="availability"
-            [class.unavailable]="!field.available">
-
-            {{ field.available ? 'Available' : 'Unavailable' }}
-
-          </span>
-
-        </div>
-
-        <div class="info-divider"></div>
-
-        <!-- About -->
-        <div class="about-section">
-          <h2>About This Field</h2>
-          <p>{{ field.description }}</p>
-        </div>
+      <!-- Details Layout -->
+      <div class="details-layout">
 
         <!-- Field Information -->
-        <div class="features-section">
+        <div class="field-information">
 
-          <h2>Field Information</h2>
+          <div class="field-heading">
 
-          <div class="features-grid">
+            <div class="field-title">
+              <span class="eyebrow">Malabna sports facilities</span>
 
-            <div class="feature-item">
-              <span class="feature-icon">
-                <lucide-icon name="trophy" [size]="21"></lucide-icon>
-              </span>
+              <h1>{{ field.name }}</h1>
 
-              <div>
-                <small>Sport Type</small>
-                <strong>{{ field.sportType }}</strong>
-              </div>
+              <p class="field-location">
+                <lucide-icon name="map-pin" [size]="17"></lucide-icon>
+                {{ field.location }}
+              </p>
             </div>
 
-            <div class="feature-item">
-              <span class="feature-icon">
-                <lucide-icon name="map-pin" [size]="21"></lucide-icon>
-              </span>
+            <span
+              class="status-pill"
+              [class.approved]="field.available"
+              [class.rejected]="!field.available">
 
-              <div>
-                <small>Location</small>
-                <strong>{{ field.location }}</strong>
-              </div>
-            </div>
+              {{ field.available ? 'Available' : 'Unavailable' }}
 
-            <div class="feature-item">
-              <span class="feature-icon">
-                <lucide-icon name="wallet" [size]="21"></lucide-icon>
-              </span>
-
-              <div>
-                <small>Price Per Hour</small>
-                <strong>{{ field.pricePerHour }} EGP</strong>
-              </div>
-            </div>
-
-            <div class="feature-item">
-              <span class="feature-icon">
-                <lucide-icon name="circle-check" [size]="21"></lucide-icon>
-              </span>
-
-              <div>
-                <small>Booking Status</small>
-                <strong>
-                  {{ field.available ? 'Open for booking' : 'Not available' }}
-                </strong>
-              </div>
-            </div>
+            </span>
 
           </div>
+
+          <!-- About -->
+          <div class="about-section">
+            <h2>About this field</h2>
+            <p>{{ field.description }}</p>
+          </div>
+
+          <!-- Field Information -->
+          <div class="features-section">
+
+            <h2>Field information</h2>
+
+            <div class="features-grid">
+
+              <div class="feature-item">
+                <span class="feature-icon">
+                  <lucide-icon name="trophy" [size]="19"></lucide-icon>
+                </span>
+
+                <div>
+                  <small>Sport type</small>
+                  <strong>{{ field.sportType }}</strong>
+                </div>
+              </div>
+
+              <div class="feature-item">
+                <span class="feature-icon">
+                  <lucide-icon name="map-pin" [size]="19"></lucide-icon>
+                </span>
+
+                <div>
+                  <small>Location</small>
+                  <strong>{{ field.location }}</strong>
+                </div>
+              </div>
+
+              <div class="feature-item">
+                <span class="feature-icon">
+                  <lucide-icon name="wallet" [size]="19"></lucide-icon>
+                </span>
+
+                <div>
+                  <small>Price per hour</small>
+                  <strong>{{ field.pricePerHour }} EGP</strong>
+                </div>
+              </div>
+
+              <div class="feature-item">
+                <span class="feature-icon">
+                  <lucide-icon name="circle-check" [size]="19"></lucide-icon>
+                </span>
+
+                <div>
+                  <small>Booking status</small>
+                  <strong>
+                    {{ field.available ? 'Open for booking' : 'Not available' }}
+                  </strong>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
         </div>
+
+        <!-- Booking Card -->
+        <aside class="booking-card">
+
+          <span class="booking-label">Book your game</span>
+
+          <div class="booking-price">
+            <strong>{{ field.pricePerHour }} EGP</strong>
+            <span>/ hour</span>
+          </div>
+
+          <h3>Ready to play?</h3>
+
+          <p class="booking-intro">
+            Choose your slot and send the request. The owner confirms it for you.
+          </p>
+
+          <form class="booking-form" (ngSubmit)="book()" *ngIf="field.available">
+
+            <label class="form-field">
+              <span>Date</span>
+              <input
+                type="date"
+                name="bookingDate"
+                [(ngModel)]="bookingDate"
+                [min]="today"
+                required>
+            </label>
+
+            <div class="time-row">
+
+              <label class="form-field">
+                <span>From</span>
+                <input
+                  type="time"
+                  name="startTime"
+                  [(ngModel)]="startTime"
+                  required>
+              </label>
+
+              <label class="form-field">
+                <span>To</span>
+                <input
+                  type="time"
+                  name="endTime"
+                  [(ngModel)]="endTime"
+                  required>
+              </label>
+
+            </div>
+
+            <div class="total-row" *ngIf="totalPrice !== null">
+              <span>Total</span>
+              <strong>{{ totalPrice }} EGP</strong>
+            </div>
+
+            <button
+              class="btn-primary book-btn"
+              type="submit"
+              [disabled]="isBooking">
+
+              {{ isBooking ? 'Sending request...' : 'Book now' }}
+
+            </button>
+
+            <p class="notice notice-success" *ngIf="bookingMessage">
+              {{ bookingMessage }}
+            </p>
+
+            <p class="notice notice-error" *ngIf="bookingError">
+              {{ bookingError }}
+            </p>
+
+          </form>
+
+          <p class="notice notice-error" *ngIf="!field.available">
+            This field is not available for booking right now.
+          </p>
+
+          <small class="booking-note">
+            Booking requests are subject to owner approval.
+          </small>
+
+        </aside>
 
       </div>
-
-      <!-- Booking Card -->
-      <aside class="booking-card">
-
-        <span class="booking-label">BOOK YOUR GAME</span>
-
-        <div class="booking-price">
-          <strong>{{ field.pricePerHour }} EGP</strong>
-          <span>/ hour</span>
-        </div>
-
-        <div class="booking-divider"></div>
-
-        <h3>Ready to Play?</h3>
-
-        <p>
-          Book this field and enjoy your next game with your friends.
-        </p>
-
-        <form class="booking-form" (ngSubmit)="book()" *ngIf="field.available">
-
-          <label class="form-field">
-            <span>Date</span>
-            <input
-              type="date"
-              name="bookingDate"
-              [(ngModel)]="bookingDate"
-              [min]="today"
-              required>
-          </label>
-
-          <div class="time-row">
-
-            <label class="form-field">
-              <span>From</span>
-              <input
-                type="time"
-                name="startTime"
-                [(ngModel)]="startTime"
-                required>
-            </label>
-
-            <label class="form-field">
-              <span>To</span>
-              <input
-                type="time"
-                name="endTime"
-                [(ngModel)]="endTime"
-                required>
-            </label>
-
-          </div>
-
-          <div class="total-row" *ngIf="totalPrice !== null">
-            <span>Total</span>
-            <strong>{{ totalPrice }} EGP</strong>
-          </div>
-
-          <button
-            class="book-btn"
-            type="submit"
-            [disabled]="isBooking">
-
-            {{ isBooking ? 'Sending request...' : 'Book Now' }}
-
-          </button>
-
-          <p class="booking-feedback success" *ngIf="bookingMessage">
-            {{ bookingMessage }}
-          </p>
-
-          <p class="booking-feedback error" *ngIf="bookingError">
-            {{ bookingError }}
-          </p>
-
-        </form>
-
-        <p class="unavailable-note" *ngIf="!field.available">
-          This field is not available for booking right now.
-        </p>
-
-        <small class="booking-note">
-          Booking requests are subject to owner approval.
-        </small>
-
-      </aside>
 
     </div>
 
   </div>
-
 </section>
