@@ -34,7 +34,6 @@ export class AdminDashboardComponent implements OnInit {
 
   isLoading = false;
   dataErrors: Record<DashboardPart, string> = { stats: '', users: '', fields: '', bookings: '' };
-  errorMessage = '';
   actionMessage = '';
   actionError = '';
 
