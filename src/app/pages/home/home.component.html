@@ -1,4 +1,3 @@
-
 <!-- Hero Section -->
 <section class="hero">
 
@@ -18,15 +17,15 @@
 
     <a routerLink="/fields" class="hero-btn">
       Explore Fields
-      <span>→</span>
+      <lucide-icon name="arrow-right" [size]="18"></lucide-icon>
     </a>
 
   </div>
 
   <div class="hero-image">
     <img
-      src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=1000"
-      alt="Football field">
+      src="assets/hero-field.jpg"
+      alt="Football field at night">
   </div>
 
 </section>
@@ -44,7 +43,8 @@
     </div>
 
     <a routerLink="/fields" class="view-all">
-      View All Fields →
+      View All Fields
+      <lucide-icon name="arrow-right" [size]="16"></lucide-icon>
     </a>
 
   </div>
@@ -52,7 +52,7 @@
 
   <!-- Loading Message -->
   <p class="loading-message" *ngIf="isLoading">
-    Loading fields...
+    <span class="spinner"></span> Loading fields...
   </p>
 
   <!-- Error Message -->
@@ -63,7 +63,10 @@
   <!-- Fields Cards -->
   <div class="fields-grid" *ngIf="!isLoading && featuredFields.length > 0">
 
-    <div class="field-card" *ngFor="let field of featuredFields">
+    <a
+      class="field-card"
+      *ngFor="let field of featuredFields"
+      [routerLink]="['/field-details', field.id]">
 
       <div class="field-image">
 
@@ -73,7 +76,7 @@
           [alt]="field.name">
 
         <div class="no-image" *ngIf="!field.imageUrl">
-          ⚽
+          <lucide-icon name="trophy" [size]="40"></lucide-icon>
         </div>
 
         <span class="available-badge">Available</span>
@@ -83,13 +86,13 @@
       <div class="field-info">
 
         <span class="sport-type">
-          {{ field.sportType }}
+          {{ sportLabel(field) }}
         </span>
 
         <h3>{{ field.name }}</h3>
 
         <p class="field-location">
-          <span>📍</span>
+          <lucide-icon name="map-pin" [size]="15"></lucide-icon>
           {{ field.location }}
         </p>
 
@@ -100,15 +103,15 @@
             <span>/ hour</span>
           </p>
 
-          <a routerLink="/fields" class="book-btn">
+          <span class="book-btn">
             Book Now
-          </a>
+          </span>
 
         </div>
 
       </div>
 
-    </div>
+    </a>
 
   </div>
 
@@ -138,19 +141,25 @@
   <div class="steps-grid">
 
     <div class="step-card">
-      <div class="step-icon">🔍</div>
+      <div class="step-icon">
+        <lucide-icon name="search" [size]="24"></lucide-icon>
+      </div>
       <h3>Find a Field</h3>
       <p>Explore available sports fields and choose your favorite one.</p>
     </div>
 
     <div class="step-card">
-      <div class="step-icon">📅</div>
+      <div class="step-icon">
+        <lucide-icon name="calendar-days" [size]="24"></lucide-icon>
+      </div>
       <h3>Book Your Time</h3>
       <p>Select your preferred date and time and send your booking request.</p>
     </div>
 
     <div class="step-card">
-      <div class="step-icon">⚽</div>
+      <div class="step-icon">
+        <lucide-icon name="trophy" [size]="24"></lucide-icon>
+      </div>
       <h3>Enjoy Your Game</h3>
       <p>Wait for confirmation and get ready to play with your friends.</p>
     </div>
