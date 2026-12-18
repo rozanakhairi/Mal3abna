@@ -28,6 +28,12 @@ public class UserController {
         return userService.getAllUsers();
     }
 
+    // Get current logged-in user
+    @GetMapping("/me")
+    public UserResponseDTO getCurrentUser() {
+        return userService.getCurrentUser();
+    }
+
     // Get user by ID
     @GetMapping("/{id}")
     public User getUserById(@PathVariable Long id) { //5

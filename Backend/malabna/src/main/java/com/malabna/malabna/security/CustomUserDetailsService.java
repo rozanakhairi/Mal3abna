@@ -1,3 +1,4 @@
+
 package com.malabna.malabna.security;
 
 import com.malabna.malabna.entity.User;
@@ -27,6 +28,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .withUsername(user.getEmail())
                 .password(user.getPassword())
                 .roles(user.getRole())
+                .disabled(!"ACTIVE".equals(user.getStatus()))
                 .build();
     }
 }

@@ -55,10 +55,17 @@ public class FieldController {
         return fieldService.updateField(id, request);
     }
 
+    // Update field availability
+    @PatchMapping("/{id}/availability")
+    public FieldResponseDTO updateFieldAvailability(
+            @PathVariable Long id,
+            @RequestParam boolean available) {
+        return fieldService.updateFieldAvailability(id, available);
+    }
+
     // Delete field
     @DeleteMapping("/{id}")
     public void deleteField(@PathVariable Long id) {
         fieldService.deleteField(id);
     }
 }
-

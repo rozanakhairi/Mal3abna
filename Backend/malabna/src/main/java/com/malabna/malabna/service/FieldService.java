@@ -26,6 +26,9 @@ public interface FieldService {
     // Update existing field
     FieldResponseDTO updateField(Long id, FieldRequestDTO request);
 
+    // Update field availability
+    FieldResponseDTO updateFieldAvailability(Long id, boolean available);
+
     // Delete field
     void deleteField(Long id);
 }

@@ -9,10 +9,15 @@ import com.malabna.malabna.entity.User;
 import com.malabna.malabna.repository.BookingRepository;
 import com.malabna.malabna.repository.FieldRepository;
 import com.malabna.malabna.repository.UserRepository;
-
+import com.malabna.malabna.exception.NotFoundException;
+import com.malabna.malabna.exception.ConflictException;
+import com.malabna.malabna.exception.BadRequestException;
+import com.malabna.malabna.exception.UnauthorizedException;
+import com.malabna.malabna.dto.BookedSlotDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
@@ -34,18 +39,28 @@ public class BookingServiceImpl implements BookingService {
 
     // Get current logged-in user
     private User getCurrentUser() {
-        String email = SecurityContextHolder.getContext()
-                .getAuthentication().getName();
+
+        Authentication authentication = SecurityContextHolder.getContext()
+                .getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication.getName() == null) {
+            throw new UnauthorizedException("User is not logged in");
+        }
+
+        String email = authentication.getName();
 
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
     // Check if current user is Admin
     private boolean isAdmin() {
-        return SecurityContextHolder.getContext()
-                .getAuthentication()
-                .getAuthorities()
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        return authentication != null
+                && authentication.getAuthorities()
                 .stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
@@ -85,11 +100,8 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public BookingResponseDTO getBookingById(Long id) {
 
-        Booking booking = bookingRepository.findById(id).orElse(null);
-
-        if (booking == null) {
-            return null;
-        }
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Booking not found"));
 
         User currentUser = getCurrentUser();
 
@@ -134,6 +146,34 @@ public class BookingServiceImpl implements BookingService {
                 .collect(Collectors.toList());
     }
 
+
+    // Get booked slots for a field on a specific date
+    @Override
+    public List<BookedSlotDTO> getBookedSlots(Long fieldId, LocalDate date) {
+
+        if (date == null) {
+            throw new BadRequestException("Booking date is required");
+        }
+
+        if (!fieldRepository.existsById(fieldId)) {
+            throw new NotFoundException("Field not found");
+        }
+
+        return bookingRepository
+                .findByField_IdAndBookingDateAndStatusIn(
+                        fieldId,
+                        date,
+                        Arrays.asList("PENDING", "APPROVED")
+                )
+                .stream()
+                .map(booking -> new BookedSlotDTO(
+                        booking.getStartTime(),
+                        booking.getEndTime()
+                ))
+                .collect(Collectors.toList());
+    }
+
+
     // Create new booking
     @Override
     public BookingResponseDTO createBooking(BookingRequestDTO request) {
@@ -145,28 +185,25 @@ public class BookingServiceImpl implements BookingService {
             throw new AccessDeniedException("Only players can create bookings");
         }
 
-        Field field = fieldRepository.findById(request.getFieldId()).orElse(null);
-
-        if (field == null) {
-            throw new RuntimeException("Field not found");
-        }
+        Field field = fieldRepository.findById(request.getFieldId())
+                .orElseThrow(() -> new NotFoundException("Field not found"));
 
         if (!Boolean.TRUE.equals(field.getAvailable())) {
-            throw new RuntimeException("Field is not available");
+            throw new ConflictException("Field is not available");
         }
 
         if (request.getBookingDate() == null ||
                 request.getStartTime() == null ||
                 request.getEndTime() == null) {
-            throw new RuntimeException("Booking date and times are required");
+            throw new BadRequestException("Booking date and times are required");
         }
 
         if (request.getBookingDate().isBefore(LocalDate.now())) {
-            throw new RuntimeException("Booking date cannot be in the past");
+            throw new BadRequestException("Booking date cannot be in the past");
         }
 
         if (!request.getEndTime().isAfter(request.getStartTime())) {
-            throw new RuntimeException("End time must be after start time");
+            throw new BadRequestException("End time must be after start time");
         }
 
         // Check for overlapping bookings
@@ -180,7 +217,7 @@ public class BookingServiceImpl implements BookingService {
                 );
 
         if (alreadyBooked) {
-            throw new RuntimeException("This field is already booked at this time");
+            throw new ConflictException("This field is already booked at this time");
         }
 
         Booking booking = new Booking();
@@ -201,11 +238,8 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public BookingResponseDTO updateBookingStatus(Long id, String status) {
 
-        Booking booking = bookingRepository.findById(id).orElse(null);
-
-        if (booking == null) {
-            return null;
-        }
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Booking not found"));
 
         if (!isAdmin()) {
             User currentUser = getCurrentUser();
@@ -219,7 +253,7 @@ public class BookingServiceImpl implements BookingService {
         if (status == null ||
                 (!status.equalsIgnoreCase("APPROVED") &&
                         !status.equalsIgnoreCase("REJECTED"))) {
-            throw new RuntimeException("Status must be APPROVED or REJECTED");
+            throw new BadRequestException("Status must be APPROVED or REJECTED");
         }
 
         booking.setStatus(status.toUpperCase());
@@ -233,6 +267,10 @@ public class BookingServiceImpl implements BookingService {
 
         if (!isAdmin()) {
             throw new AccessDeniedException("Only Admin can delete bookings");
+        }
+
+        if (!bookingRepository.existsById(id)) {
+            throw new NotFoundException("Booking not found");
         }
 
         bookingRepository.deleteById(id);

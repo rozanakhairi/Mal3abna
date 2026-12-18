@@ -1,3 +1,4 @@
+
 package com.malabna.malabna.dto;
 
 import lombok.Getter;
@@ -12,5 +13,5 @@ public class UserResponseDTO {
     private String email;
     private String phone;
     private String role;
+    private String status;
 }
-

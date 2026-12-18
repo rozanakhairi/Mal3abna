@@ -1,3 +1,4 @@
+
 package com.malabna.malabna.repository;
 
 import com.malabna.malabna.entity.Field;
@@ -12,5 +13,7 @@ public interface FieldRepository extends JpaRepository<Field, Long> {
 
     // Get available fields
     List<Field> findByAvailableTrue();
-}
 
+    // Check if an owner has any fields
+    boolean existsByOwnerId(Long ownerId);
+}

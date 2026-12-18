@@ -27,4 +27,7 @@ public class User {
     private String phone;
 
     private String role;
+
+    // User account status (ACTIVE, PENDING, SUSPENDED)
+    private String status;
 }

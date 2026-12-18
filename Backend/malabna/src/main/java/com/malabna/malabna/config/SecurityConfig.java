@@ -3,6 +3,8 @@ package com.malabna.malabna.config;
 
 import com.malabna.malabna.security.JwtAuthenticationFilter;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -72,6 +74,30 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS) //تسجيل الدخول المحفوظ كل مرة
                 ) //مش محتاجينه لاننا بنستعمل jwt token
 
+                // Handle authentication and authorization errors
+                .exceptionHandling(exception -> exception
+
+                        // Handle users who are not authenticated
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json");
+                            response.setCharacterEncoding("UTF-8");
+                            response.getWriter().write(
+                                    "{\"message\":\"Authentication required. Please login.\"}"
+                            );
+                        })
+
+                        // Handle users who do not have permission
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json");
+                            response.setCharacterEncoding("UTF-8");
+                            response.getWriter().write(
+                                    "{\"message\":\"You do not have permission to access this resource.\"}"
+                            );
+                        })
+                )
+
                 .authorizeHttpRequests(auth -> auth
 
                         // Allow preflight requests
@@ -80,6 +106,9 @@ public class SecurityConfig {
                         // Login and Register كله مسموحله
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/users/register").permitAll()
+
+                        // Allow logged-in users to access their own profile
+                        .requestMatchers(HttpMethod.GET, "/api/users/me").authenticated()
 
                         // Allow everyone to view fields
                         .requestMatchers(HttpMethod.GET, "/api/fields/**").permitAll()
@@ -108,6 +137,9 @@ public class SecurityConfig {
                         //عرض كل ال booking
                         .requestMatchers(HttpMethod.GET, "/api/bookings")
                         .hasRole("ADMIN")
+
+                        // Allow everyone to view booked slots
+                        .requestMatchers(HttpMethod.GET, "/api/bookings/field/*/date").permitAll()
 
                         //لازم يكون عامل login عشان يحجز
                         .requestMatchers("/api/bookings/**").authenticated()

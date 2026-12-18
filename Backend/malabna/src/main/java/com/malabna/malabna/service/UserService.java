@@ -1,3 +1,4 @@
+
 package com.malabna.malabna.service;
 
 import com.malabna.malabna.dto.RegisterRequestDTO;
@@ -14,6 +15,9 @@ public interface UserService {
     // Get user by ID
     User getUserById(Long id);
 
+    // Get current logged-in user
+    UserResponseDTO getCurrentUser();
+
     // Register new user
     UserResponseDTO registerUser(RegisterRequestDTO request);
 
@@ -22,5 +26,7 @@ public interface UserService {
 
     // Delete user
     void deleteUser(Long id);
-}
 
+    // Update user account status
+    UserResponseDTO updateUserStatus(Long id, String status);
+}

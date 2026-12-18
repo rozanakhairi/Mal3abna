@@ -3,7 +3,8 @@ package com.malabna.malabna.service;
 
 import com.malabna.malabna.dto.BookingRequestDTO;
 import com.malabna.malabna.dto.BookingResponseDTO;
-
+import com.malabna.malabna.dto.BookedSlotDTO;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface BookingService {
@@ -28,4 +29,8 @@ public interface BookingService {
 
     // Delete booking
     void deleteBooking(Long id);
+
+    // Get booked slots for a field on a specific date
+    List<BookedSlotDTO> getBookedSlots(Long fieldId, LocalDate date);
+
 }

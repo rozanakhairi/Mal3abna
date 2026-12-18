@@ -24,4 +24,18 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             LocalTime endTime,
             LocalTime startTime
     );
+
+    // Get booked slots for a field on a specific date
+    List<Booking> findByField_IdAndBookingDateAndStatusIn(
+            Long fieldId,
+            LocalDate bookingDate,
+            List<String> statuses
+    );
+
+
+    // Check if a field has any bookings
+    boolean existsByField_Id(Long fieldId);
+
+    // Check if a player has any bookings
+    boolean existsByPlayerId(Long playerId);
 }
