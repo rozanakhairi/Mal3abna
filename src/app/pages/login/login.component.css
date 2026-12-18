@@ -5,7 +5,7 @@
   justify-content: center;
   align-items: center;
   padding: 40px 20px;
-  background-color: #f5f9f6;
+  background-color: var(--surface);
 }
 
 .auth-card {
@@ -19,14 +19,14 @@
 
 .auth-card h1 {
   text-align: center;
-  color: #173d32;
+  color: var(--ink);
   margin-bottom: 10px;
   font-size: 30px;
 }
 
 .auth-subtitle {
   text-align: center;
-  color: #777;
+  color: var(--text-muted);
   margin-bottom: 30px;
 }
 
@@ -37,28 +37,28 @@
 }
 
 .form-group label {
-  color: #173d32;
+  color: var(--ink);
   font-weight: bold;
   margin-bottom: 8px;
 }
 
 .form-group input {
   padding: 13px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   font-size: 14px;
   outline: none;
 }
 
 .form-group input:focus {
-  border-color: #16845b;
+  border-color: var(--brand);
   box-shadow: 0 0 0 2px rgba(22, 132, 91, 0.1);
 }
 
 .auth-card button {
   width: 100%;
   padding: 13px;
-  background-color: #16845b;
+  background-color: var(--brand);
   color: white;
   border: none;
   border-radius: 8px;
@@ -69,7 +69,7 @@
 }
 
 .auth-card button:hover {
-  background-color: #116b49;
+  background-color: var(--brand-dark);
 }
 
 .auth-card button:disabled {
@@ -80,11 +80,11 @@
 .auth-switch {
   text-align: center;
   margin-top: 25px;
-  color: #666;
+  color: var(--text);
 }
 
 .auth-switch a {
-  color: #16845b;
+  color: var(--brand);
   font-weight: bold;
   text-decoration: none;
 }
@@ -94,8 +94,8 @@
 }
 /* Success Message */
 .success-message {
-  background-color: #e5f6ec;
-  color: #187342;
+  background-color: var(--brand-soft);
+  color: var(--brand-dark);
   padding: 12px;
   border-radius: 8px;
   text-align: center;
@@ -105,7 +105,7 @@
 /* Error Message */
 .error-message {
   background-color: #fdeaea;
-  color: #b42318;
+  color: var(--danger);
   padding: 12px;
   border-radius: 8px;
   text-align: center;
