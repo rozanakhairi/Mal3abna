@@ -134,6 +134,7 @@ export class FieldDetailsComponent implements OnInit {
     }
 
     this.isBooking = true;
+    const requestToken = this.authService.getToken();
 
     // The backend takes the player from the token, so no playerId is sent
     this.bookingService.createBooking({
@@ -143,9 +144,14 @@ export class FieldDetailsComponent implements OnInit {
       endTime: this.endTime
     }).subscribe({
 
-      next: () => {
+      next: (booking) => {
         this.isBooking = false;
-        this.bookingMessage = 'Booking request sent. Follow it from My Bookings.';
+        if (!booking || !Number.isSafeInteger(booking.id) || booking.id <= 0) {
+          this.bookingError = 'The server did not confirm this request. Check My Bookings before trying again.';
+          return;
+        }
+        this.authService.rememberBookingPlayerId(booking.playerId, requestToken);
+        this.bookingMessage = 'Booking request sent. Follow its status in My Bookings.';
         this.startTime = '';
         this.endTime = '';
       },
