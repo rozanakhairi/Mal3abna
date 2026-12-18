@@ -167,57 +167,100 @@
             <span>/ hour</span>
           </div>
 
-          <h3>Ready to play?</h3>
+          <h3>Pick your time</h3>
 
           <p class="booking-intro">
-            Choose your slot and send the request. The owner confirms it for you.
+            Every half-hour slot for the day is below. Taken times are marked, so you only pick from what is free.
           </p>
 
-          <form class="booking-form" (ngSubmit)="book()" *ngIf="field.available">
+          <ng-container *ngIf="field.available">
 
-            <label class="form-field">
-              <span>Date</span>
-              <input
-                type="date"
-                name="bookingDate"
-                [(ngModel)]="bookingDate"
-                [min]="today"
-                required>
-            </label>
+            <!-- Day strip -->
+            <div class="slot-block">
+              <div class="slot-block-head">
+                <h4>Choose a day</h4>
+                <span>Next {{ days.length }} days</span>
+              </div>
 
-            <div class="time-row">
-
-              <label class="form-field">
-                <span>From</span>
-                <input
-                  type="time"
-                  name="startTime"
-                  [(ngModel)]="startTime"
-                  required>
-              </label>
-
-              <label class="form-field">
-                <span>To</span>
-                <input
-                  type="time"
-                  name="endTime"
-                  [(ngModel)]="endTime"
-                  required>
-              </label>
-
+              <div class="date-strip" role="group" aria-label="Booking date">
+                <button
+                  type="button"
+                  class="date-chip"
+                  *ngFor="let day of days"
+                  [class.is-selected]="day.value === bookingDate"
+                  [attr.aria-pressed]="day.value === bookingDate"
+                  [attr.data-date]="day.value"
+                  (click)="selectDay(day.value)">
+                  <span class="date-chip-weekday">{{ day.weekday }}</span>
+                  <span class="date-chip-date">{{ day.dateLabel }}</span>
+                </button>
+              </div>
             </div>
 
-            <div class="total-row" *ngIf="totalPrice !== null">
-              <span>Total</span>
-              <strong>{{ totalPrice }} EGP</strong>
+            <!-- Slots -->
+            <div class="slot-block">
+              <div class="slot-block-head">
+                <h4>Choose your time</h4>
+                <span>30-minute slots</span>
+              </div>
+
+              <div class="slot-legend">
+                <span class="legend-item"><i class="dot dot-free"></i>Free</span>
+                <span class="legend-item"><i class="dot dot-booked"></i>Booked</span>
+                <span class="legend-item"><i class="dot dot-past"></i>Passed</span>
+              </div>
+
+              <p class="slot-note" *ngIf="isLoadingSlots">Checking the times already booked...</p>
+
+              <div class="slot-grid" *ngIf="!isLoadingSlots">
+                <button
+                  type="button"
+                  class="slot"
+                  *ngFor="let slot of slots"
+                  [class.slot-free]="slotState(slot) === 'available' && !isSelected(slot)"
+                  [class.slot-selected]="isSelected(slot)"
+                  [class.slot-booked]="slotState(slot) === 'booked'"
+                  [class.slot-past]="slotState(slot) === 'past'"
+                  [disabled]="slotState(slot) !== 'available'"
+                  [attr.aria-pressed]="isSelected(slot)"
+                  [attr.aria-label]="formatTime(slot) + ' ' + (isSelected(slot) ? 'selected' : slotState(slot) === 'booked' ? 'booked' : slotState(slot) === 'past' ? 'already passed' : 'free')"
+                  (click)="toggleSlot(slot)">
+                  <span class="slot-time">{{ formatTime(slot) }}</span>
+                  <span class="slot-state">{{
+                    isSelected(slot) ? 'Selected'
+                      : slotState(slot) === 'booked' ? 'Booked'
+                      : slotState(slot) === 'past' ? 'Passed'
+                      : 'Free'
+                  }}</span>
+                </button>
+              </div>
+
+              <p class="notice notice-error" *ngIf="slotsError">{{ slotsError }}</p>
+            </div>
+
+            <!-- Total -->
+            <div class="summary-card" *ngIf="selectedRange as range">
+              <div class="summary-line">
+                <span>Time</span>
+                <strong>{{ formatTime(range.start) }} to {{ formatTime(range.end) }}</strong>
+              </div>
+              <div class="summary-line">
+                <span>Length</span>
+                <strong>{{ durationLabel(range.hours) }}</strong>
+              </div>
+              <div class="summary-total">
+                <span>Total</span>
+                <strong>{{ totalPrice }} EGP</strong>
+              </div>
             </div>
 
             <button
               class="btn-primary book-btn"
-              type="submit"
-              [disabled]="isBooking">
+              type="button"
+              [disabled]="isBooking || !selectedRange"
+              (click)="book()">
 
-              {{ isBooking ? 'Sending request...' : 'Book now' }}
+              {{ isBooking ? 'Sending request...' : selectedRange ? 'Book these times' : 'Pick a free slot' }}
 
             </button>
 
@@ -229,7 +272,7 @@
               {{ bookingError }}
             </p>
 
-          </form>
+          </ng-container>
 
           <p class="notice notice-error" *ngIf="!field.available">
             This field is not available for booking right now.
