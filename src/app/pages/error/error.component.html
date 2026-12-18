@@ -1,0 +1,32 @@
+<section class="info-page">
+
+  <div class="info-card">
+
+    <span class="info-icon">
+      <lucide-icon name="circle-alert" [size]="42"></lucide-icon>
+    </span>
+
+    <span class="info-code">OOPS</span>
+
+    <h1>Something went wrong</h1>
+
+    <!-- No technical details on purpose: they stay out of the page for security. -->
+    <p>
+      We could not finish what you asked for. Please try again in a moment.
+      If it keeps happening, come back a little later.
+    </p>
+
+    <div class="info-actions">
+      <button type="button" class="primary-btn" (click)="reload()">
+        <lucide-icon name="refresh-cw" [size]="18"></lucide-icon>
+        Try again
+      </button>
+
+      <a routerLink="/home" class="secondary-btn">
+        Back to home
+      </a>
+    </div>
+
+  </div>
+
+</section>
