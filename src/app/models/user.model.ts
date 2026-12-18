@@ -1,11 +1,14 @@
 // Shapes exchanged with the backend for accounts and authentication.
 
+export type AccountStatus = 'ACTIVE' | 'PENDING' | 'SUSPENDED';
+
 export interface User {
   id: number;
   fullName: string;
   email: string;
   phone?: string;
   role: string;
+  status?: AccountStatus | null;
 }
 
 export interface RegisterRequest {
@@ -22,6 +25,7 @@ export interface UserResponse {
   email: string;
   phone: string;
   role: string;
+  status?: AccountStatus | null;
 }
 
 export interface LoginRequest {
@@ -30,9 +34,8 @@ export interface LoginRequest {
 }
 
 /**
- * The backend currently returns token, email and role.
- * id and fullName are optional on purpose: the API may start sending them,
- * and the frontend reads them when they are there instead of inventing them.
+ * Current login also returns id and fullName. Keep them optional for sessions
+ * or deployments that predate the updated API.
  */
 export interface LoginResponse {
   token: string;
