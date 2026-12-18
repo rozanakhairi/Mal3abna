@@ -11,6 +11,17 @@
     {{ errorMessage }}
   </div>
 
+  <!-- Field does not exist (the backend answers 200 with an empty body) -->
+  <div class="status-message not-found" *ngIf="notFound && !isLoading">
+    <lucide-icon name="circle-alert" [size]="34"></lucide-icon>
+    <h2>This field could not be found</h2>
+    <p>It may have been removed by its owner.</p>
+    <a routerLink="/fields" class="back-link">
+      <lucide-icon name="arrow-left" [size]="16"></lucide-icon>
+      Back to all fields
+    </a>
+  </div>
+
   <!-- Field Details -->
   <div class="details-content" *ngIf="field && !isLoading">
 
@@ -154,13 +165,67 @@
           Book this field and enjoy your next game with your friends.
         </p>
 
-        <button
-          class="book-btn"
-          [disabled]="!field.available">
+        <form class="booking-form" (ngSubmit)="book()" *ngIf="field.available">
 
-          {{ field.available ? 'Book Now' : 'Currently Unavailable' }}
+          <label class="form-field">
+            <span>Date</span>
+            <input
+              type="date"
+              name="bookingDate"
+              [(ngModel)]="bookingDate"
+              [min]="today"
+              required>
+          </label>
 
-        </button>
+          <div class="time-row">
+
+            <label class="form-field">
+              <span>From</span>
+              <input
+                type="time"
+                name="startTime"
+                [(ngModel)]="startTime"
+                required>
+            </label>
+
+            <label class="form-field">
+              <span>To</span>
+              <input
+                type="time"
+                name="endTime"
+                [(ngModel)]="endTime"
+                required>
+            </label>
+
+          </div>
+
+          <div class="total-row" *ngIf="totalPrice !== null">
+            <span>Total</span>
+            <strong>{{ totalPrice }} EGP</strong>
+          </div>
+
+          <button
+            class="book-btn"
+            type="submit"
+            [disabled]="isBooking">
+
+            {{ isBooking ? 'Sending request...' : 'Book Now' }}
+
+          </button>
+
+          <p class="booking-feedback success" *ngIf="bookingMessage">
+            {{ bookingMessage }}
+          </p>
+
+          <p class="booking-feedback error" *ngIf="bookingError">
+            {{ bookingError }}
+          </p>
+
+        </form>
+
+        <p class="unavailable-note" *ngIf="!field.available">
+          This field is not available for booking right now.
+        </p>
 
         <small class="booking-note">
           Booking requests are subject to owner approval.
