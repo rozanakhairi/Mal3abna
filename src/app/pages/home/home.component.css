@@ -2,7 +2,7 @@
 /* General Home Page */
 :host {
   display: block;
-  color: #173d32;
+  color: var(--ink);
 }
 
 .hero {
@@ -11,7 +11,7 @@
   align-items: center;
   gap: 45px;
   padding: 75px 8%;
-  background-color: #f2f8f4;
+  background-color: var(--surface);
   min-height: 520px;
 }
 
@@ -21,7 +21,7 @@
 
 .hero-tag,
 .section-tag {
-  color: #16845b;
+  color: var(--brand);
   font-size: 12px;
   font-weight: bold;
   letter-spacing: 2px;
@@ -31,15 +31,15 @@
   font-size: 52px;
   line-height: 1.2;
   margin: 20px 0;
-  color: #173d32;
+  color: var(--ink);
 }
 
 .hero h1 span {
-  color: #16845b;
+  color: var(--brand);
 }
 
 .hero-content p {
-  color: #666;
+  color: var(--text);
   font-size: 16px;
   line-height: 1.8;
   margin-bottom: 30px;
@@ -51,7 +51,7 @@
   align-items: center;
   gap: 15px;
   padding: 14px 25px;
-  background-color: #16845b;
+  background-color: var(--brand);
   color: white;
   text-decoration: none;
   border-radius: 8px;
@@ -61,7 +61,7 @@
 
 .hero-btn:hover,
 .cta-btn:hover {
-  background-color: #106b49;
+  background-color: var(--brand-dark);
   transform: translateY(-3px);
 }
 
@@ -82,7 +82,7 @@
 /* Featured Fields */
 .featured-section {
   padding: 75px 8%;
-  background-color: #ffffff;
+  background-color: var(--white);
 }
 
 .section-heading {
@@ -96,17 +96,17 @@
 .section-heading h2,
 .how-heading h2 {
   font-size: 32px;
-  color: #173d32;
+  color: var(--ink);
   margin: 12px 0;
 }
 
 .section-heading p,
 .how-heading p {
-  color: #777;
+  color: var(--text-muted);
 }
 
 .view-all {
-  color: #16845b;
+  color: var(--brand);
   text-decoration: none;
   font-weight: bold;
 }
@@ -125,7 +125,7 @@
   background: white;
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid #eeeeee;
+  border: 1px solid var(--border-light);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
   transition: 0.3s;
 }
@@ -138,7 +138,7 @@
 .field-image {
   height: 210px;
   position: relative;
-  background-color: #e5f0e9;
+  background-color: var(--brand-soft);
 }
 
 .field-image img {
@@ -159,8 +159,8 @@
   position: absolute;
   top: 15px;
   right: 15px;
-  background-color: #e0f5e8;
-  color: #16845b;
+  background-color: var(--brand-soft);
+  color: var(--brand);
   padding: 7px 12px;
   border-radius: 20px;
   font-size: 11px;
@@ -172,20 +172,20 @@
 }
 
 .sport-type {
-  color: #16845b;
+  color: var(--brand);
   font-size: 11px;
   font-weight: bold;
   text-transform: uppercase;
 }
 
 .field-info h3 {
-  color: #173d32;
+  color: var(--ink);
   margin: 10px 0;
   font-size: 20px;
 }
 
 .field-location {
-  color: #777;
+  color: var(--text-muted);
   font-size: 14px;
   margin-bottom: 20px;
 }
@@ -195,24 +195,24 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  border-top: 1px solid #eeeeee;
+  border-top: 1px solid var(--border-light);
   padding-top: 15px;
 }
 
 .field-price {
-  color: #16845b;
+  color: var(--brand);
   font-size: 17px;
   font-weight: bold;
 }
 
 .field-price span {
-  color: #888;
+  color: var(--text-soft);
   font-size: 12px;
   font-weight: normal;
 }
 
 .book-btn {
-  background-color: #16845b;
+  background-color: var(--brand);
   color: white;
   text-decoration: none;
   padding: 9px 13px;
@@ -221,7 +221,7 @@
 }
 
 .book-btn:hover {
-  background-color: #106b49;
+  background-color: var(--brand-dark);
 }
 
 .loading-message,
@@ -229,15 +229,15 @@
 .empty-fields {
   text-align: center;
   padding: 35px 15px;
-  color: #777;
+  color: var(--text-muted);
 }
 
 .error-message {
-  color: #b42318;
+  color: var(--danger);
 }
 
 .empty-fields h3 {
-  color: #173d32;
+  color: var(--ink);
   margin-bottom: 10px;
 }
 
@@ -245,7 +245,7 @@
 /* How It Works */
 .how-section {
   padding: 75px 8%;
-  background-color: #f5f9f6;
+  background-color: var(--surface);
   text-align: center;
 }
 
@@ -269,7 +269,7 @@
 .step-icon {
   width: 65px;
   height: 65px;
-  background-color: #e5f4eb;
+  background-color: var(--brand-soft);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -279,12 +279,12 @@
 }
 
 .step-card h3 {
-  color: #173d32;
+  color: var(--ink);
   margin-bottom: 12px;
 }
 
 .step-card p {
-  color: #777;
+  color: var(--text-muted);
   line-height: 1.7;
   font-size: 14px;
 }
@@ -294,7 +294,7 @@
 .cta-section {
   padding: 65px 20px;
   text-align: center;
-  background-color: #173d32;
+  background-color: var(--ink);
   color: white;
 }
 
@@ -310,12 +310,12 @@
 
 .cta-btn {
   background-color: white;
-  color: #16845b;
+  color: var(--brand);
 }
 
 .cta-btn:hover {
-  background-color: #e5f4eb;
-  color: #106b49;
+  background-color: var(--brand-soft);
+  color: var(--brand-dark);
 }
 
 
