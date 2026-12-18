@@ -29,18 +29,22 @@ export class MyBookingsComponent implements OnInit {
 
   loadBookings(): void {
 
-    const playerId = this.authService.getUserId();
-
-    if (playerId === null) {
-      this.missingUserId = true;
-      this.bookings = [];
-      return;
-    }
-
     this.missingUserId = false;
     this.isLoading = true;
     this.errorMessage = '';
 
+    this.authService.resolveUserId().subscribe(playerId => {
+      if (playerId === null) {
+        this.missingUserId = true;
+        this.isLoading = false;
+        this.bookings = [];
+        return;
+      }
+      this.fetchBookings(playerId);
+    });
+  }
+
+  private fetchBookings(playerId: number): void {
     this.bookingService.getBookingsByPlayer(playerId).subscribe({
 
       next: (response) => {
