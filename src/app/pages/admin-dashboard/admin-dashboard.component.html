@@ -9,7 +9,7 @@
           <p>Every account, field and booking on Malabna in one place.</p>
         </div>
 
-        <button type="button" class="btn-outline" (click)="loadAll()" [disabled]="isLoading || updatingUserId !== null">
+        <button type="button" class="btn-outline" (click)="loadAll()" [disabled]="isLoading || updatingUserId !== null || updatingBookingId !== null">
           <lucide-icon name="refresh-cw" [size]="16"></lucide-icon>
           Refresh
         </button>
@@ -212,6 +212,7 @@
                 <th (click)="sortBy('bookingDate')">Date {{ sortArrow('bookingDate') }}</th>
                 <th>Time</th>
                 <th (click)="sortBy('status')">Status {{ sortArrow('status') }}</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
@@ -228,6 +229,16 @@
                   <span class="status-pill" [ngClass]="statusClass(booking.status)">
                     {{ booking.status }}
                   </span>
+                </td>
+                <td data-label="Actions">
+                  <div class="account-controls" *ngIf="booking.status === 'PENDING'; else bookingReviewed">
+                    <button type="button" class="btn-primary btn-sm" (click)="changeBookingStatus(booking, 'APPROVED')"
+                      [disabled]="updatingBookingId !== null">Approve</button>
+                    <button type="button" class="btn-outline btn-sm" (click)="changeBookingStatus(booking, 'REJECTED')"
+                      [disabled]="updatingBookingId !== null">Reject</button>
+                    <span class="spinner" *ngIf="updatingBookingId === booking.id" aria-label="Saving"></span>
+                  </div>
+                  <ng-template #bookingReviewed><span>Reviewed</span></ng-template>
                 </td>
 
               </tr>
