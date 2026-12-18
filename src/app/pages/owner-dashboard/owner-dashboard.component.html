@@ -9,7 +9,8 @@
           <p>Manage your sports fields and answer booking requests.</p>
         </div>
 
-        <button type="button" class="btn-primary" (click)="openCreateForm()">
+        <button *ngIf="!missingUserId" type="button" class="btn-primary" (click)="openCreateForm()"
+          [disabled]="isResolvingProfile || isSaving" aria-controls="field-editor" [attr.aria-expanded]="showForm">
           <lucide-icon name="plus" [size]="18"></lucide-icon>
           Add new field
         </button>
@@ -19,19 +20,20 @@
 
   <div class="container dashboard-body">
 
-    <!-- The API does not return the account id yet -->
-    <div class="state" *ngIf="missingUserId">
+    <p class="loading-line" role="status" *ngIf="isResolvingProfile">
+      <span class="spinner"></span> Loading your profile...
+    </p>
+
+    <div class="state" *ngIf="!isResolvingProfile && missingUserId">
       <span class="state-icon">
         <lucide-icon name="user-round" [size]="24"></lucide-icon>
       </span>
-      <h3>We could not load your dashboard yet</h3>
-      <p>
-        Your account id is not part of the sign-in response, so the page cannot ask for your fields
-        and booking requests. Once the API returns the account id, this page fills in by itself.
-      </p>
+      <h3>We could not load your profile</h3>
+      <p>Try again. If the problem continues, sign out and sign back in.</p>
+      <button type="button" class="btn-primary btn-sm" (click)="reload()">Try again</button>
     </div>
 
-    <ng-container *ngIf="!missingUserId">
+    <ng-container *ngIf="!isResolvingProfile && !missingUserId">
 
       <!-- Dashboard Statistics -->
       <div class="stats-grid">
@@ -54,11 +56,11 @@
       </div>
 
       <!-- Create / edit field -->
-      <div class="panel" *ngIf="showForm">
+      <div class="panel" id="field-editor" *ngIf="showForm" aria-labelledby="field-editor-heading">
 
         <div class="panel-head">
-          <h2>{{ editingId === null ? 'Add a new field' : 'Edit field' }}</h2>
-          <button type="button" class="icon-btn" (click)="cancelForm()" aria-label="Close form">
+          <h2 #fieldEditorHeading id="field-editor-heading" tabindex="-1">{{ editingId === null ? 'Add a new field' : 'Edit field' }}</h2>
+          <button type="button" class="icon-btn" (click)="cancelForm()" [disabled]="isSaving" aria-label="Close form">
             <lucide-icon name="x" [size]="18"></lucide-icon>
           </button>
         </div>
@@ -106,7 +108,7 @@
               {{ isSaving ? 'Saving...' : (editingId === null ? 'Create field' : 'Save changes') }}
             </button>
 
-            <button type="button" class="btn-outline" (click)="cancelForm()">Cancel</button>
+            <button type="button" class="btn-outline" (click)="cancelForm()" [disabled]="isSaving">Cancel</button>
           </div>
 
         </form>
@@ -158,7 +160,7 @@
             <strong class="owner-field-price">{{ field.pricePerHour }} EGP <span>/ hour</span></strong>
 
             <div class="field-actions">
-              <button type="button" class="icon-btn" (click)="openEditForm(field)" aria-label="Edit field">
+              <button type="button" class="icon-btn" (click)="openEditForm(field)" [disabled]="isSaving" aria-label="Edit field">
                 <lucide-icon name="pencil" [size]="16"></lucide-icon>
               </button>
 
@@ -177,7 +179,7 @@
           </span>
           <h3>No fields yet</h3>
           <p>Add your first pitch and it will show up on the fields page right away.</p>
-          <button type="button" class="btn-primary btn-sm" (click)="openCreateForm()">Add a field</button>
+          <button type="button" class="btn-primary btn-sm" (click)="openCreateForm()" [disabled]="isSaving">Add a field</button>
         </div>
 
       </div>
