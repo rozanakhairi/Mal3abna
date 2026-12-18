@@ -45,6 +45,7 @@ export class OwnerDashboardComponent implements OnInit {
   showForm = false;
   editingId: number | null = null;
   isSaving = false;
+  private deletingFieldId: number | null = null;
   formError = '';
   formMessage = '';
 
@@ -68,7 +69,7 @@ export class OwnerDashboardComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.reload(true);
+    this.reload();
   }
 
   // ------------------------------------------------------------------ loading
@@ -81,8 +82,12 @@ export class OwnerDashboardComponent implements OnInit {
     this.fieldService.getFieldsByOwner(ownerId).subscribe({
 
       next: (response) => {
-        this.fields = response || [];
         this.isLoadingFields = false;
+        if (!Array.isArray(response)) {
+          this.fieldsError = 'The server did not return a field list. Try again.';
+          return;
+        }
+        this.fields = response;
       },
 
       error: (error: HttpErrorResponse) => {
@@ -101,7 +106,12 @@ export class OwnerDashboardComponent implements OnInit {
     this.bookingService.getBookingsByOwner(ownerId).subscribe({
 
       next: (response) => {
-        this.bookings = (response || []).map(booking => ({
+        if (!Array.isArray(response)) {
+          this.isLoadingBookings = false;
+          this.bookingsError = 'The server did not return a booking list. Try again.';
+          return;
+        }
+        this.bookings = response.map(booking => ({
           ...booking,
           status: (booking.status || 'PENDING').toUpperCase()
         }));
@@ -182,6 +192,7 @@ export class OwnerDashboardComponent implements OnInit {
   }
 
   openEditForm(field: Field): void {
+    if (this.isSaving || field.ownerId !== this.authService.getUserId()) { return; }
     this.editingId = field.id;
     this.formError = '';
     this.formMessage = '';
@@ -203,6 +214,7 @@ export class OwnerDashboardComponent implements OnInit {
   }
 
   saveField(): void {
+    if (this.isSaving || !this.showForm) { return; }
 
     this.formError = '';
     this.formMessage = '';
@@ -212,7 +224,7 @@ export class OwnerDashboardComponent implements OnInit {
       return;
     }
 
-    if (this.form.pricePerHour === null || Number(this.form.pricePerHour) <= 0) {
+    if (this.form.pricePerHour === null || !Number.isFinite(Number(this.form.pricePerHour)) || Number(this.form.pricePerHour) <= 0) {
       this.formError = 'Please enter a price per hour greater than zero.';
       return;
     }
@@ -234,8 +246,12 @@ export class OwnerDashboardComponent implements OnInit {
 
     request.subscribe({
 
-      next: () => {
+      next: field => {
         this.isSaving = false;
+        if (!field || !Number.isSafeInteger(field.id) || field.id <= 0) {
+          this.formError = 'The server did not confirm the save. Check your fields before trying again.';
+          return;
+        }
         this.showForm = false;
         this.editingId = null;
         this.formMessage = 'Field saved.';
@@ -251,6 +267,7 @@ export class OwnerDashboardComponent implements OnInit {
   }
 
   deleteField(field: Field): void {
+    if (this.deletingFieldId !== null || this.isSaving || field.ownerId !== this.authService.getUserId()) { return; }
 
     const confirmed = window.confirm(`Delete "${field.name}"? This cannot be undone.`);
 
@@ -259,14 +276,17 @@ export class OwnerDashboardComponent implements OnInit {
     }
 
     this.actionError = '';
+    this.deletingFieldId = field.id;
 
     this.fieldService.deleteField(field.id).subscribe({
 
       next: () => {
+        this.deletingFieldId = null;
         this.fields = this.fields.filter(item => item.id !== field.id);
       },
 
       error: (error: HttpErrorResponse) => {
+        this.deletingFieldId = null;
         this.actionError = this.describeError(error, 'The field could not be deleted.');
       }
 
@@ -357,10 +377,11 @@ export class OwnerDashboardComponent implements OnInit {
       return 'Your session ended. Please sign in again.';
     }
 
-    const body = error.error;
-
-    if (body && typeof body === 'object' && typeof body.message === 'string' && body.message) {
-      return body.message;
+    if (error.status === 409 && error.error?.message === 'Cannot delete this field because it has bookings') {
+      return 'Cannot delete this field because it has bookings';
+    }
+    if (error.status === 404) {
+      return 'This item no longer exists. Refresh the dashboard.';
     }
 
     return fallback;
