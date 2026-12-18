@@ -96,6 +96,7 @@
       </span>
       <h3>We could not load the fields</h3>
       <p>{{ errorMessage }}</p>
+      <button class="btn-outline btn-sm" type="button" (click)="loadFeaturedFields()">Try again</button>
     </div>
 
     <!-- Fields Cards -->
@@ -109,11 +110,12 @@
         <div class="field-media">
 
           <img
-            *ngIf="field.imageUrl"
+            *ngIf="field.imageUrl?.trim()"
             [src]="field.imageUrl"
+          (error)="field.imageUrl = ''"
             [alt]="field.name">
 
-          <div class="image-placeholder" *ngIf="!field.imageUrl">
+          <div class="image-placeholder" *ngIf="!field.imageUrl?.trim()">
             <lucide-icon name="trophy" [size]="34"></lucide-icon>
           </div>
 
