@@ -1,101 +1,136 @@
+<div class="auth-page">
+  <div class="container auth-grid">
 
-<div class="auth-container">
+    <aside class="auth-aside">
+      <span class="eyebrow aside-eyebrow">Malabna</span>
+      <h2>Join the game.</h2>
+      <p class="aside-lead">
+        Players book in seconds. Field owners manage their pitches and approve requests from one dashboard.
+      </p>
 
-  <div class="auth-card">
+      <ul class="auth-points">
+        <li>
+          <lucide-icon name="circle-check" [size]="17"></lucide-icon>
+          Free account for players
+        </li>
+        <li>
+          <lucide-icon name="circle-check" [size]="17"></lucide-icon>
+          Owner accounts activated after review
+        </li>
+        <li>
+          <lucide-icon name="circle-check" [size]="17"></lucide-icon>
+          Every booking confirmed by the field owner
+        </li>
+      </ul>
+    </aside>
 
-    <h1>Create Account</h1>
-    <p class="auth-subtitle">Join Malabna and start playing!</p>
+    <div class="auth-card">
 
-    <!-- Success Message -->
-    <p class="success-message" *ngIf="message">
-      {{ message }}
-    </p>
+      <h1>Create account</h1>
+      <p class="auth-subtitle">Join Malabna and start playing.</p>
 
-    <!-- Error Message -->
-    <p class="error-message" *ngIf="errorMessage">
-      {{ errorMessage }}
-    </p>
+      <!-- Success Message -->
+      <p class="notice notice-success" *ngIf="message">
+        {{ message }}
+      </p>
 
-    <form (ngSubmit)="register()" #registerForm="ngForm">
+      <!-- Error Message -->
+      <p class="notice notice-error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
 
-      <div class="form-group">
-        <label>Full Name</label>
-        <input
-          type="text"
-          name="fullName"
-          [(ngModel)]="user.fullName"
-          placeholder="Enter your full name"
-          required>
-      </div>
+      <form (ngSubmit)="register()" #registerForm="ngForm">
 
-      <div class="form-group">
-        <label>Email</label>
-        <input
-          type="email"
-          name="email"
-          [(ngModel)]="user.email"
-          placeholder="Enter your email"
-          required
-          email>
-      </div>
+        <div class="form-grid">
 
-      <div class="form-group">
-        <label>Phone</label>
-        <input
-          type="tel"
-          name="phone"
-          [(ngModel)]="user.phone"
-          placeholder="Enter your phone number"
-          required>
-      </div>
+          <div class="form-group full">
+            <label for="reg-name">Full name</label>
+            <input
+              id="reg-name"
+              type="text"
+              name="fullName"
+              [(ngModel)]="user.fullName"
+              placeholder="Your full name"
+              required>
+          </div>
 
-      <div class="form-group">
-        <label>Password</label>
-        <input
-          type="password"
-          name="password"
-          [(ngModel)]="user.password"
-          placeholder="Create a password"
-          required
-          minlength="8">
-      </div>
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input
+              id="reg-email"
+              type="email"
+              name="email"
+              [(ngModel)]="user.email"
+              placeholder="you@example.com"
+              required
+              email>
+          </div>
 
-      <div class="form-group">
-        <label>Confirm Password</label>
-        <input
-          type="password"
-          name="confirmPassword"
-          [(ngModel)]="confirmPassword"
-          placeholder="Repeat your password"
-          required>
-      </div>
+          <div class="form-group">
+            <label for="reg-phone">Phone</label>
+            <input
+              id="reg-phone"
+              type="tel"
+              name="phone"
+              [(ngModel)]="user.phone"
+              placeholder="01xxxxxxxxx"
+              required>
+          </div>
 
-      <div class="form-group">
-        <label>Account Type</label>
-        <select
-          name="role"
-          [(ngModel)]="user.role"
-          required>
-          <option value="PLAYER">Player</option>
-          <option value="OWNER">Field Owner</option>
-        </select>
-      </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input
+              id="reg-password"
+              type="password"
+              name="password"
+              [(ngModel)]="user.password"
+              placeholder="At least 8 characters"
+              required
+              minlength="8">
+          </div>
 
-      <button
-        type="submit"
-        [disabled]="registerForm.invalid || isLoading">
+          <div class="form-group">
+            <label for="reg-confirm">Confirm password</label>
+            <input
+              id="reg-confirm"
+              type="password"
+              name="confirmPassword"
+              [(ngModel)]="confirmPassword"
+              placeholder="Repeat your password"
+              required>
+          </div>
 
-        {{ isLoading ? 'Creating Account...' : 'Create Account' }}
+          <div class="form-group full">
+            <label for="reg-role">Account type</label>
+            <select
+              id="reg-role"
+              name="role"
+              [(ngModel)]="user.role"
+              required>
+              <option value="PLAYER">Player</option>
+              <option value="OWNER">Field Owner</option>
+            </select>
+          </div>
 
-      </button>
+        </div>
 
-    </form>
+        <button
+          type="submit"
+          class="btn-primary auth-submit"
+          [disabled]="registerForm.invalid || isLoading">
 
-    <p class="auth-switch">
-      Already have an account?
-      <a routerLink="/login">Login</a>
-    </p>
+          {{ isLoading ? 'Creating account...' : 'Create account' }}
+
+        </button>
+
+      </form>
+
+      <p class="auth-switch">
+        Already have an account?
+        <a routerLink="/login">Login</a>
+      </p>
+
+    </div>
 
   </div>
-
 </div>
