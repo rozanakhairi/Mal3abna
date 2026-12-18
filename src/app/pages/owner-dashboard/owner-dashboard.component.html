@@ -1,4 +1,3 @@
-
 <section class="dashboard-page">
 
   <div class="dashboard-header">
@@ -8,95 +7,215 @@
       <p>Manage your sports fields and booking requests.</p>
     </div>
 
-    <button type="button" class="add-btn">
-      + Add New Field
+    <button type="button" class="add-btn" (click)="openCreateForm()">
+      <lucide-icon name="plus" [size]="18"></lucide-icon>
+      Add New Field
     </button>
   </div>
 
-  <!-- Dashboard Statistics -->
-  <div class="dashboard-stats">
-
-    <div class="stat-card">
-      <span>My Fields</span>
-      <h2>{{ fields.length }}</h2>
-    </div>
-
-    <div class="stat-card">
-      <span>Total Bookings</span>
-      <h2>{{ totalBookings }}</h2>
-    </div>
-
-    <div class="stat-card">
-      <span>Pending Requests</span>
-      <h2>{{ pendingRequests }}</h2>
-    </div>
-
-  </div>
-
-  <!-- My Fields -->
-  <div class="dashboard-section">
-
-    <h2>My Fields</h2>
-
-    <div class="owner-field" *ngFor="let field of fields">
-
-      <div>
-        <h3>{{ field.name }}</h3>
-        <p>📍 {{ field.location }}</p>
-        <span class="field-active">Active</span>
-      </div>
-
-      <strong>{{ field.price }} EGP / hour</strong>
-
-    </div>
-
-  </div>
-
-  <!-- Booking Requests -->
-  <div class="dashboard-section">
-
-    <h2>Booking Requests</h2>
-
-    <div class="request-card" *ngFor="let booking of bookings">
-
-      <div>
-        <h3>{{ booking.customerName }}</h3>
-        <p>{{ booking.fieldName }}</p>
-        <p>📅 {{ booking.date }}</p>
-        <p>🕒 {{ booking.time }}</p>
-      </div>
-
-      <span
-        class="request-status"
-        [ngClass]="booking.status.toLowerCase()">
-        {{ booking.status }}
-      </span>
-
-      <div class="request-actions"
-           *ngIf="booking.status === 'Pending'">
-
-        <button
-          type="button"
-          class="approve-btn"
-          (click)="approveBooking(booking)">
-          Approve
-        </button>
-
-        <button
-          type="button"
-          class="reject-btn"
-          (click)="rejectBooking(booking)">
-          Reject
-        </button>
-
-      </div>
-
-    </div>
-
-    <p *ngIf="bookings.length === 0">
-      No booking requests yet.
+  <!-- The API does not return the account id yet -->
+  <div class="notice-card" *ngIf="missingUserId">
+    <h3>We could not load your dashboard yet</h3>
+    <p>
+      Your account id is not part of the sign-in response, so the page cannot ask for your fields
+      and booking requests. Once the API returns the account id, this page fills in by itself.
     </p>
-
   </div>
+
+  <ng-container *ngIf="!missingUserId">
+
+    <!-- Dashboard Statistics -->
+    <div class="dashboard-stats">
+
+      <div class="stat-card">
+        <span>My Fields</span>
+        <h2>{{ fields.length }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <span>Total Bookings</span>
+        <h2>{{ totalBookings }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <span>Pending Requests</span>
+        <h2>{{ pendingRequests }}</h2>
+      </div>
+
+    </div>
+
+    <!-- Create / edit field -->
+    <div class="dashboard-section" *ngIf="showForm">
+
+      <h2>{{ editingId === null ? 'Add a new field' : 'Edit field' }}</h2>
+
+      <form class="field-form" (ngSubmit)="saveField()" #fieldForm="ngForm">
+
+        <div class="form-grid">
+
+          <label class="form-field">
+            <span>Name</span>
+            <input type="text" name="name" [(ngModel)]="form.name" placeholder="e.g. Nile Sports Field" required>
+          </label>
+
+          <label class="form-field">
+            <span>Location</span>
+            <input type="text" name="location" [(ngModel)]="form.location" placeholder="e.g. Assiut, Qalta" required>
+          </label>
+
+          <label class="form-field">
+            <span>Sport type</span>
+            <input type="text" name="sportType" [(ngModel)]="form.sportType" placeholder="e.g. Football">
+          </label>
+
+          <label class="form-field">
+            <span>Price per hour (EGP)</span>
+            <input type="number" name="pricePerHour" [(ngModel)]="form.pricePerHour" min="1" placeholder="e.g. 500" required>
+          </label>
+
+          <label class="form-field wide">
+            <span>Image URL</span>
+            <input type="url" name="imageUrl" [(ngModel)]="form.imageUrl" placeholder="https://...">
+          </label>
+
+          <label class="form-field wide">
+            <span>Description</span>
+            <textarea name="description" rows="3" [(ngModel)]="form.description" placeholder="What makes this field good to play on?"></textarea>
+          </label>
+
+        </div>
+
+        <p class="form-error" *ngIf="formError">{{ formError }}</p>
+
+        <div class="form-actions">
+          <button type="submit" class="add-btn" [disabled]="isSaving || fieldForm.invalid">
+            {{ isSaving ? 'Saving...' : (editingId === null ? 'Create field' : 'Save changes') }}
+          </button>
+
+          <button type="button" class="cancel-btn" (click)="cancelForm()">Cancel</button>
+        </div>
+
+      </form>
+
+    </div>
+
+    <p class="form-success" *ngIf="formMessage">{{ formMessage }}</p>
+    <p class="form-error" *ngIf="actionError">{{ actionError }}</p>
+
+    <!-- My Fields -->
+    <div class="dashboard-section">
+
+      <h2>My Fields</h2>
+
+      <p class="loading-line" *ngIf="isLoadingFields">
+        <span class="spinner"></span> Loading your fields...
+      </p>
+
+      <p class="error-message" *ngIf="!isLoadingFields && fieldsError">{{ fieldsError }}</p>
+
+      <div class="owner-field" *ngFor="let field of fields">
+
+        <div class="owner-field-main">
+          <h3>{{ field.name }}</h3>
+          <p>
+            <lucide-icon name="map-pin" [size]="14"></lucide-icon>
+            {{ field.location }}
+          </p>
+          <span class="field-active" [class.inactive]="!field.available">
+            {{ field.available ? 'Available' : 'Unavailable' }}
+          </span>
+        </div>
+
+        <strong>{{ field.pricePerHour }} EGP / hour</strong>
+
+        <div class="field-actions">
+          <button type="button" class="icon-btn" (click)="openEditForm(field)" aria-label="Edit field">
+            <lucide-icon name="pencil" [size]="16"></lucide-icon>
+          </button>
+
+          <button type="button" class="icon-btn danger" (click)="deleteField(field)" aria-label="Delete field">
+            <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+          </button>
+        </div>
+
+      </div>
+
+      <p class="empty-line" *ngIf="!isLoadingFields && !fieldsError && fields.length === 0">
+        You have not added a field yet. Use "Add New Field" to create your first one.
+      </p>
+
+    </div>
+
+    <!-- Booking Requests -->
+    <div class="dashboard-section">
+
+      <h2>Booking Requests</h2>
+
+      <p class="loading-line" *ngIf="isLoadingBookings">
+        <span class="spinner"></span> Loading booking requests...
+      </p>
+
+      <p class="error-message" *ngIf="!isLoadingBookings && bookingsError">{{ bookingsError }}</p>
+
+      <div class="request-card" *ngFor="let booking of bookings">
+
+        <div class="request-main">
+
+          <h3>{{ booking.fieldName }}</h3>
+
+          <!-- The API only sends the player id; the name and phone are not known yet -->
+          <p class="player-line">
+            <lucide-icon name="user-round" [size]="14"></lucide-icon>
+            Player #{{ booking.playerId }}
+            <span class="player-slot" title="The API does not send the player name or phone yet">
+              name and phone not provided yet
+            </span>
+          </p>
+
+          <p>
+            <lucide-icon name="calendar-days" [size]="14"></lucide-icon>
+            {{ formatDate(booking.bookingDate) }}
+          </p>
+
+          <p>
+            <lucide-icon name="clock" [size]="14"></lucide-icon>
+            {{ formatTime(booking.startTime) }} - {{ formatTime(booking.endTime) }}
+          </p>
+
+        </div>
+
+        <span class="request-status" [ngClass]="statusClass(booking.status)">
+          {{ booking.status }}
+        </span>
+
+        <div class="request-actions" *ngIf="booking.status === 'PENDING'">
+
+          <button
+            type="button"
+            class="approve-btn"
+            (click)="approveBooking(booking)"
+            [disabled]="updatingBookingId === booking.id">
+            Approve
+          </button>
+
+          <button
+            type="button"
+            class="reject-btn"
+            (click)="rejectBooking(booking)"
+            [disabled]="updatingBookingId === booking.id">
+            Reject
+          </button>
+
+        </div>
+
+      </div>
+
+      <p class="empty-line" *ngIf="!isLoadingBookings && !bookingsError && bookings.length === 0">
+        No booking requests yet.
+      </p>
+
+    </div>
+
+  </ng-container>
 
 </section>
