@@ -1,6 +1,7 @@
-
 import { Component, OnInit } from '@angular/core';
-import { Field, FieldService } from '../../services/field.service';
+
+import { Field } from '../../models/field.model';
+import { FieldService } from '../../services/field.service';
 
 @Component({
   selector: 'app-home',
@@ -20,37 +21,29 @@ export class HomeComponent implements OnInit {
     this.loadFeaturedFields();
   }
 
-  // Get available fields from the backend
-  loadFeaturedFields() {
+  // Only fields that can actually be booked
+  loadFeaturedFields(): void {
 
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.fieldService.getAllFields().subscribe({
+    this.fieldService.getAvailableFields().subscribe({
 
       next: (fields) => {
-
-        // Show only available fields
-        this.featuredFields = fields
-          .filter(field => field.available === true)
-          .slice(0, 3);
-
+        this.featuredFields = (fields || []).slice(0, 3);
         this.isLoading = false;
-
       },
 
-      error: (error) => {
-
-        this.errorMessage = 'Unable to load fields. Please try again later.';
-
+      error: () => {
+        this.errorMessage = 'Unable to load fields right now. Please try again later.';
         this.isLoading = false;
-
-        console.log('Fields Error:', error);
-
       }
 
     });
+  }
 
+  sportLabel(field: Field): string {
+    return field.sportType ? field.sportType : 'Sports field';
   }
 
 }
