@@ -1,88 +1,271 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
-// Data sent to the backend during registration
-export interface RegisterRequest {
-  fullName: string;
-  email: string;
-  password: string;
-  phone: string;
-  role: string;
-}
+import { environment } from '../../environments/environment';
+import {
+  CurrentUser,
+  LoginRequest,
+  LoginResponse,
+  RegisterRequest,
+  UserResponse
+} from '../models/user.model';
 
-// Data returned after successful registration
-export interface UserResponse {
-  id: number;
-  fullName: string;
-  email: string;
-  phone: string;
-  role: string;
-}
-
-// Data sent during login
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-// Data returned after successful login
-export interface LoginResponse {
-  token: string;
-  email: string;
-  role: string;
-}
+const TOKEN_KEY = 'token';
+const EMAIL_KEY = 'email';
+const ROLE_KEY = 'role';
+const USER_ID_KEY = 'userId';
+const FULL_NAME_KEY = 'fullName';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
-  private apiUrl = 'http://localhost:8080/api';
+  private apiUrl = environment.apiUrl;
 
-  // Check if a token already exists
-  private loggedIn = new BehaviorSubject<boolean>(
-    !!localStorage.getItem('token')
-  );
-
-  // Observable used by other components
+  private loggedIn = new BehaviorSubject<boolean>(this.hasValidToken());
   isLoggedIn$ = this.loggedIn.asObservable();
+
+  private currentUser = new BehaviorSubject<CurrentUser | null>(this.readStoredUser());
+  currentUser$ = this.currentUser.asObservable();
 
   constructor(private http: HttpClient) { }
 
-  // Register a new user
+  // ---------------------------------------------------------------- API calls
+
   register(user: RegisterRequest): Observable<UserResponse> {
-    return this.http.post<UserResponse>(
-      `${this.apiUrl}/users/register`,
-      user
-    );
+    return this.http.post<UserResponse>(`${this.apiUrl}/users/register`, user);
   }
 
-  // Login an existing user
   login(user: LoginRequest): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(
-      `${this.apiUrl}/auth/login`,
-      user
-    );
+    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, user);
   }
 
-  // Save login data
-  saveLoginData(response: LoginResponse) {
-    localStorage.setItem('token', response.token);
-    localStorage.setItem('email', response.email);
-    localStorage.setItem('role', response.role);
+  /**
+   * Fill in the parts of the profile the login response does not carry.
+   * Order: login response, then the JWT payload, then GET /api/users/me.
+   * If none of them knows the id or the name, they stay empty - nothing is invented.
+   */
+  refreshProfile(): void {
+    const stored = this.readStoredUser();
 
+    if (!stored) {
+      this.currentUser.next(null);
+      return;
+    }
+
+    if (stored.id !== null && stored.fullName) {
+      this.currentUser.next(stored);
+      return;
+    }
+
+    this.http.get<UserResponse>(`${this.apiUrl}/users/me`)
+      .pipe(catchError(() => of(null)))
+      .subscribe(profile => {
+        const merged: CurrentUser = {
+          id: stored.id !== null ? stored.id : (profile ? profile.id : null),
+          email: stored.email || (profile ? profile.email : ''),
+          role: (stored.role || (profile ? profile.role : '')).toUpperCase(),
+          fullName: stored.fullName ? stored.fullName : (profile ? profile.fullName : null)
+        };
+
+        this.persist(merged);
+        this.currentUser.next(merged);
+      });
+  }
+
+  // ------------------------------------------------------------ session state
+
+  saveLoginData(response: LoginResponse): void {
+    if (response && response.token) {
+      localStorage.setItem(TOKEN_KEY, response.token);
+    }
+
+    const claims = this.decodeToken(response ? response.token : undefined);
+
+    const user: CurrentUser = {
+      id: response && response.id !== undefined && response.id !== null
+        ? response.id
+        : this.idFromClaims(claims),
+      email: (response && response.email) || this.stringClaim(claims, 'sub'),
+      role: ((response && response.role) || this.stringClaim(claims, 'role')).toUpperCase(),
+      fullName: (response && response.fullName) || null
+    };
+
+    this.persist(user);
     this.loggedIn.next(true);
+    this.currentUser.next(user);
+
+    if (user.id === null || !user.fullName) {
+      this.refreshProfile();
+    }
   }
 
-  // Logout user
-  logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('email');
-    localStorage.removeItem('role');
+  logout(): void {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(EMAIL_KEY);
+    localStorage.removeItem(ROLE_KEY);
+    localStorage.removeItem(USER_ID_KEY);
+    localStorage.removeItem(FULL_NAME_KEY);
 
     this.loggedIn.next(false);
+    this.currentUser.next(null);
   }
 
+  // ---------------------------------------------------------------- accessors
+
+  getToken(): string | null {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  getRole(): string {
+    return (localStorage.getItem(ROLE_KEY) || '').toUpperCase();
+  }
+
+  getEmail(): string {
+    return localStorage.getItem(EMAIL_KEY) || '';
+  }
+
+  getUserId(): number | null {
+    const raw = localStorage.getItem(USER_ID_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed = Number(raw);
+    return isNaN(parsed) ? null : parsed;
+  }
+
+  getFullName(): string | null {
+    return localStorage.getItem(FULL_NAME_KEY);
+  }
+
+  isLoggedIn(): boolean {
+    return this.hasValidToken();
+  }
+
+  hasRole(roles: string[]): boolean {
+    const role = this.getRole();
+    return roles.map(r => r.toUpperCase()).indexOf(role) !== -1;
+  }
+
+  /** Where a role belongs after signing in. */
+  homeForRole(role?: string): string {
+    const value = (role || this.getRole()).toUpperCase();
+    if (value === 'ADMIN') {
+      return '/admin-dashboard';
+    }
+    if (value === 'OWNER') {
+      return '/owner-dashboard';
+    }
+    return '/home';
+  }
+
+  // ------------------------------------------------------------------ helpers
+
+  private persist(user: CurrentUser): void {
+    localStorage.setItem(EMAIL_KEY, user.email || '');
+    localStorage.setItem(ROLE_KEY, user.role || '');
+
+    if (user.id !== null) {
+      localStorage.setItem(USER_ID_KEY, String(user.id));
+    } else {
+      localStorage.removeItem(USER_ID_KEY);
+    }
+
+    if (user.fullName) {
+      localStorage.setItem(FULL_NAME_KEY, user.fullName);
+    } else {
+      localStorage.removeItem(FULL_NAME_KEY);
+    }
+  }
+
+  private readStoredUser(): CurrentUser | null {
+    if (!this.hasValidToken()) {
+      return null;
+    }
+
+    return {
+      id: this.getUserId(),
+      email: this.getEmail(),
+      role: this.getRole(),
+      fullName: this.getFullName()
+    };
+  }
+
+  private hasValidToken(): boolean {
+    const token = localStorage.getItem(TOKEN_KEY);
+
+    if (!token) {
+      return false;
+    }
+
+    const claims = this.decodeToken(token);
+
+    if (!claims || claims['exp'] === undefined) {
+      return true;
+    }
+
+    const expiresAt = Number(claims['exp']) * 1000;
+    return !isNaN(expiresAt) && expiresAt > Date.now();
+  }
+
+  private stringClaim(claims: { [key: string]: unknown } | null, key: string): string {
+    if (!claims) {
+      return '';
+    }
+
+    const value = claims[key];
+    return typeof value === 'string' ? value : '';
+  }
+
+  private idFromClaims(claims: { [key: string]: unknown } | null): number | null {
+    if (!claims) {
+      return null;
+    }
+
+    const candidates = [claims['id'], claims['userId'], claims['uid'], claims['sub']];
+
+    for (const candidate of candidates) {
+      if (candidate === undefined || candidate === null) {
+        continue;
+      }
+      const value = Number(candidate);
+      if (!isNaN(value)) {
+        return value;
+      }
+    }
+
+    return null;
+  }
+
+  private decodeToken(token?: string): { [key: string]: unknown } | null {
+    const value = token || localStorage.getItem(TOKEN_KEY);
+
+    if (!value) {
+      return null;
+    }
+
+    const parts = value.split('.');
+
+    if (parts.length < 2) {
+      return null;
+    }
+
+    try {
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+      const binary = atob(padded);
+      let json = '';
+
+      for (let i = 0; i < binary.length; i++) {
+        json += '%' + ('00' + binary.charCodeAt(i).toString(16)).slice(-2);
+      }
+
+      return JSON.parse(decodeURIComponent(json)) as { [key: string]: unknown };
+    } catch {
+      return null;
+    }
+  }
 }
