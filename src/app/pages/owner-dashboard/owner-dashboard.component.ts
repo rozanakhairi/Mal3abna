@@ -1,59 +1,327 @@
+import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 
-import { Component } from '@angular/core';
+import { Booking } from '../../models/booking.model';
+import { Field, FieldRequest } from '../../models/field.model';
+import { AuthService } from '../../services/auth.service';
+import { BookingService } from '../../services/booking.service';
+import { FieldService } from '../../services/field.service';
 
 @Component({
   selector: 'app-owner-dashboard',
   templateUrl: './owner-dashboard.component.html',
   styleUrls: ['./owner-dashboard.component.css']
 })
-export class OwnerDashboardComponent {
+export class OwnerDashboardComponent implements OnInit {
 
-  fields = [
-    {
-      name: 'Football Field',
-      location: 'Assiut',
-      price: 500
-    },
-    {
-      name: 'Basketball Court',
-      location: 'Assiut',
-      price: 300
+  fields: Field[] = [];
+  bookings: Booking[] = [];
+
+  isLoadingFields = false;
+  isLoadingBookings = false;
+  fieldsError = '';
+  bookingsError = '';
+  actionError = '';
+
+  missingUserId = false;
+
+  // Create / edit form
+  showForm = false;
+  editingId: number | null = null;
+  isSaving = false;
+  formError = '';
+  formMessage = '';
+
+  form = {
+    name: '',
+    location: '',
+    sportType: '',
+    pricePerHour: null as number | null,
+    imageUrl: '',
+    description: ''
+  };
+
+  // Booking request being approved or rejected
+  updatingBookingId: number | null = null;
+
+  constructor(
+    private authService: AuthService,
+    private fieldService: FieldService,
+    private bookingService: BookingService
+  ) { }
+
+  ngOnInit(): void {
+
+    const ownerId = this.authService.getUserId();
+
+    if (ownerId === null) {
+      this.missingUserId = true;
+      return;
     }
-  ];
 
-  bookings = [
-    {
-      customerName: 'Mohamed Ahmed',
-      fieldName: 'Football Field',
-      date: 'December 20, 2026',
-      time: '06:00 PM - 07:00 PM',
-      status: 'Pending'
-    },
-    {
-      customerName: 'Ahmed Ali',
-      fieldName: 'Basketball Court',
-      date: 'December 22, 2026',
-      time: '05:00 PM - 06:00 PM',
-      status: 'Pending'
+    this.loadFields(ownerId);
+    this.loadBookings(ownerId);
+  }
+
+  // ------------------------------------------------------------------ loading
+
+  loadFields(ownerId: number): void {
+
+    this.isLoadingFields = true;
+    this.fieldsError = '';
+
+    this.fieldService.getFieldsByOwner(ownerId).subscribe({
+
+      next: (response) => {
+        this.fields = response || [];
+        this.isLoadingFields = false;
+      },
+
+      error: (error: HttpErrorResponse) => {
+        this.isLoadingFields = false;
+        this.fieldsError = this.describeError(error, 'Unable to load your fields right now.');
+      }
+
+    });
+  }
+
+  loadBookings(ownerId: number): void {
+
+    this.isLoadingBookings = true;
+    this.bookingsError = '';
+
+    this.bookingService.getBookingsByOwner(ownerId).subscribe({
+
+      next: (response) => {
+        this.bookings = (response || []).map(booking => ({
+          ...booking,
+          status: (booking.status || 'PENDING').toUpperCase()
+        }));
+        this.isLoadingBookings = false;
+      },
+
+      error: (error: HttpErrorResponse) => {
+        this.isLoadingBookings = false;
+        this.bookingsError = this.describeError(error, 'Unable to load booking requests right now.');
+      }
+
+    });
+  }
+
+  reload(): void {
+
+    const ownerId = this.authService.getUserId();
+
+    if (ownerId === null) {
+      this.missingUserId = true;
+      return;
     }
-  ];
 
-  get totalBookings() {
+    this.loadFields(ownerId);
+    this.loadBookings(ownerId);
+  }
+
+  // --------------------------------------------------------------- statistics
+
+  get totalBookings(): number {
     return this.bookings.length;
   }
 
-  get pendingRequests() {
-    return this.bookings.filter(
-      booking => booking.status === 'Pending'
-    ).length;
+  get pendingRequests(): number {
+    return this.bookings.filter(booking => booking.status === 'PENDING').length;
   }
 
-  approveBooking(booking: any) {
-    booking.status = 'Approved';
+  // -------------------------------------------------------------- field form
+
+  openCreateForm(): void {
+    this.editingId = null;
+    this.formError = '';
+    this.formMessage = '';
+    this.form = {
+      name: '',
+      location: '',
+      sportType: '',
+      pricePerHour: null,
+      imageUrl: '',
+      description: ''
+    };
+    this.showForm = true;
   }
 
-  rejectBooking(booking: any) {
-    booking.status = 'Rejected';
+  openEditForm(field: Field): void {
+    this.editingId = field.id;
+    this.formError = '';
+    this.formMessage = '';
+    this.form = {
+      name: field.name || '',
+      location: field.location || '',
+      sportType: field.sportType || '',
+      pricePerHour: field.pricePerHour,
+      imageUrl: field.imageUrl || '',
+      description: field.description || ''
+    };
+    this.showForm = true;
+  }
+
+  cancelForm(): void {
+    this.showForm = false;
+    this.editingId = null;
+    this.formError = '';
+  }
+
+  saveField(): void {
+
+    this.formError = '';
+    this.formMessage = '';
+
+    if (!this.form.name.trim() || !this.form.location.trim()) {
+      this.formError = 'A name and a location are required.';
+      return;
+    }
+
+    if (this.form.pricePerHour === null || Number(this.form.pricePerHour) <= 0) {
+      this.formError = 'Please enter a price per hour greater than zero.';
+      return;
+    }
+
+    const payload: FieldRequest = {
+      name: this.form.name.trim(),
+      location: this.form.location.trim(),
+      sportType: (this.form.sportType || '').trim(),
+      pricePerHour: Number(this.form.pricePerHour),
+      imageUrl: (this.form.imageUrl || '').trim(),
+      description: (this.form.description || '').trim()
+    };
+
+    this.isSaving = true;
+
+    const request = this.editingId === null
+      ? this.fieldService.createField(payload)
+      : this.fieldService.updateField(this.editingId, payload);
+
+    request.subscribe({
+
+      next: () => {
+        this.isSaving = false;
+        this.showForm = false;
+        this.editingId = null;
+        this.formMessage = 'Field saved.';
+        this.reload();
+      },
+
+      error: (error: HttpErrorResponse) => {
+        this.isSaving = false;
+        this.formError = this.describeError(error, 'The field could not be saved.');
+      }
+
+    });
+  }
+
+  deleteField(field: Field): void {
+
+    const confirmed = window.confirm(`Delete "${field.name}"? This cannot be undone.`);
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.actionError = '';
+
+    this.fieldService.deleteField(field.id).subscribe({
+
+      next: () => {
+        this.fields = this.fields.filter(item => item.id !== field.id);
+      },
+
+      error: (error: HttpErrorResponse) => {
+        this.actionError = this.describeError(error, 'The field could not be deleted.');
+      }
+
+    });
+  }
+
+  // ------------------------------------------------------------ booking status
+
+  approveBooking(booking: Booking): void {
+    this.changeStatus(booking, 'APPROVED');
+  }
+
+  rejectBooking(booking: Booking): void {
+    this.changeStatus(booking, 'REJECTED');
+  }
+
+  private changeStatus(booking: Booking, status: 'APPROVED' | 'REJECTED'): void {
+
+    this.actionError = '';
+    this.updatingBookingId = booking.id;
+
+    this.bookingService.updateStatus(booking.id, status).subscribe({
+
+      next: (updated) => {
+        this.updatingBookingId = null;
+        this.bookings = this.bookings.map(item => item.id === booking.id
+          ? { ...item, status: (updated && updated.status ? updated.status : status).toUpperCase() }
+          : item);
+      },
+
+      error: (error: HttpErrorResponse) => {
+        this.updatingBookingId = null;
+        this.actionError = this.describeError(error, 'The booking status could not be changed.');
+      }
+
+    });
+  }
+
+  // ----------------------------------------------------------------- helpers
+
+  formatDate(value: string): string {
+
+    if (!value) {
+      return 'Date to be confirmed';
+    }
+
+    const parts = value.split('-');
+
+    if (parts.length !== 3) {
+      return value;
+    }
+
+    const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+
+    return isNaN(date.getTime())
+      ? value
+      : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  formatTime(value: string): string {
+    return value ? value.slice(0, 5) : '';
+  }
+
+  statusClass(status: string): string {
+    return (status || 'PENDING').toLowerCase();
+  }
+
+  private describeError(error: HttpErrorResponse, fallback: string): string {
+
+    if (error.status === 0) {
+      return 'Could not reach the server. Check your connection and try again.';
+    }
+
+    if (error.status === 403) {
+      return 'This account is not allowed to do that.';
+    }
+
+    if (error.status === 401) {
+      return 'Your session ended. Please sign in again.';
+    }
+
+    const body = error.error;
+
+    if (body && typeof body === 'object' && typeof body.message === 'string' && body.message) {
+      return body.message;
+    }
+
+    return fallback;
   }
 
 }
