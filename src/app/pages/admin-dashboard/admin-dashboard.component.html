@@ -1,0 +1,99 @@
+
+<section class="admin-page">
+
+  <div class="admin-header">
+    <div>
+      <span>ADMIN PANEL</span>
+      <h1>Admin Dashboard</h1>
+      <p>Manage and monitor the Malabna platform.</p>
+    </div>
+  </div>
+
+  <!-- Dashboard Statistics -->
+  <div class="admin-stats">
+
+    <div class="stat-card">
+      <span>Total Users</span>
+      <h2>{{ totalUsers }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Owners</span>
+      <h2>{{ totalOwners }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Fields</span>
+      <h2>{{ totalFields }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Bookings</span>
+      <h2>{{ totalBookings }}</h2>
+    </div>
+
+  </div>
+
+  <!-- Recent Users -->
+  <div class="admin-section">
+
+    <h2>Recent Users</h2>
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let user of users">
+
+            <td>{{ user.name }}</td>
+
+            <td>{{ user.email }}</td>
+
+            <td>{{ user.role }}</td>
+
+            <td>
+              <span class="active-status">
+                {{ user.status }}
+              </span>
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- Platform Overview -->
+  <div class="admin-section">
+
+    <h2>Platform Overview</h2>
+
+    <div class="overview-card">
+
+      <h3>Welcome to Malabna Admin Panel!</h3>
+
+      <p>
+        From this dashboard, administrators can monitor users,
+        manage platform activities, and oversee the booking system.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>

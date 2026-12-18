@@ -1,0 +1,174 @@
+
+<!-- Hero Section -->
+<section class="hero">
+
+  <div class="hero-content">
+
+    <span class="hero-tag">WELCOME TO MALABNA</span>
+
+    <h1>
+      Find Your Field.<br>
+      <span>Play Your Game.</span>
+    </h1>
+
+    <p>
+      Discover the best sports fields around you
+      and book your next game بسهولة.
+    </p>
+
+    <a routerLink="/fields" class="hero-btn">
+      Explore Fields
+      <span>→</span>
+    </a>
+
+  </div>
+
+  <div class="hero-image">
+    <img
+      src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=1000"
+      alt="Football field">
+  </div>
+
+</section>
+
+
+<!-- Featured Fields Section -->
+<section class="featured-section">
+
+  <div class="section-heading">
+
+    <div>
+      <span class="section-tag">DISCOVER</span>
+      <h2>Featured Fields</h2>
+      <p>Find the perfect place for your next game.</p>
+    </div>
+
+    <a routerLink="/fields" class="view-all">
+      View All Fields →
+    </a>
+
+  </div>
+
+
+  <!-- Loading Message -->
+  <p class="loading-message" *ngIf="isLoading">
+    Loading fields...
+  </p>
+
+  <!-- Error Message -->
+  <p class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </p>
+
+  <!-- Fields Cards -->
+  <div class="fields-grid" *ngIf="!isLoading && featuredFields.length > 0">
+
+    <div class="field-card" *ngFor="let field of featuredFields">
+
+      <div class="field-image">
+
+        <img
+          *ngIf="field.imageUrl"
+          [src]="field.imageUrl"
+          [alt]="field.name">
+
+        <div class="no-image" *ngIf="!field.imageUrl">
+          ⚽
+        </div>
+
+        <span class="available-badge">Available</span>
+
+      </div>
+
+      <div class="field-info">
+
+        <span class="sport-type">
+          {{ field.sportType }}
+        </span>
+
+        <h3>{{ field.name }}</h3>
+
+        <p class="field-location">
+          <span>📍</span>
+          {{ field.location }}
+        </p>
+
+        <div class="field-bottom">
+
+          <p class="field-price">
+            {{ field.pricePerHour }} EGP
+            <span>/ hour</span>
+          </p>
+
+          <a routerLink="/fields" class="book-btn">
+            Book Now
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Empty State -->
+  <div
+    class="empty-fields"
+    *ngIf="!isLoading && !errorMessage && featuredFields.length === 0">
+
+    <h3>No Available Fields Yet</h3>
+
+    <p>Check back later to discover new fields.</p>
+
+  </div>
+
+</section>
+
+
+<!-- How It Works Section -->
+<section class="how-section">
+
+  <div class="how-heading">
+    <span class="section-tag">SIMPLE PROCESS</span>
+    <h2>How It Works</h2>
+    <p>Book your favorite sports field in three easy steps.</p>
+  </div>
+
+  <div class="steps-grid">
+
+    <div class="step-card">
+      <div class="step-icon">🔍</div>
+      <h3>Find a Field</h3>
+      <p>Explore available sports fields and choose your favorite one.</p>
+    </div>
+
+    <div class="step-card">
+      <div class="step-icon">📅</div>
+      <h3>Book Your Time</h3>
+      <p>Select your preferred date and time and send your booking request.</p>
+    </div>
+
+    <div class="step-card">
+      <div class="step-icon">⚽</div>
+      <h3>Enjoy Your Game</h3>
+      <p>Wait for confirmation and get ready to play with your friends.</p>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- Call To Action -->
+<section class="cta-section">
+
+  <h2>Ready for Your Next Game?</h2>
+
+  <p>Find your field and make every game unforgettable.</p>
+
+  <a routerLink="/fields" class="cta-btn">
+    Explore Fields
+  </a>
+
+</section>

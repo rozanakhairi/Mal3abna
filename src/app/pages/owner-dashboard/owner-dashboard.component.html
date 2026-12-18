@@ -1,0 +1,102 @@
+
+<section class="dashboard-page">
+
+  <div class="dashboard-header">
+    <div>
+      <span>OWNER PANEL</span>
+      <h1>Owner Dashboard</h1>
+      <p>Manage your sports fields and booking requests.</p>
+    </div>
+
+    <button type="button" class="add-btn">
+      + Add New Field
+    </button>
+  </div>
+
+  <!-- Dashboard Statistics -->
+  <div class="dashboard-stats">
+
+    <div class="stat-card">
+      <span>My Fields</span>
+      <h2>{{ fields.length }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Bookings</span>
+      <h2>{{ totalBookings }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Pending Requests</span>
+      <h2>{{ pendingRequests }}</h2>
+    </div>
+
+  </div>
+
+  <!-- My Fields -->
+  <div class="dashboard-section">
+
+    <h2>My Fields</h2>
+
+    <div class="owner-field" *ngFor="let field of fields">
+
+      <div>
+        <h3>{{ field.name }}</h3>
+        <p>📍 {{ field.location }}</p>
+        <span class="field-active">Active</span>
+      </div>
+
+      <strong>{{ field.price }} EGP / hour</strong>
+
+    </div>
+
+  </div>
+
+  <!-- Booking Requests -->
+  <div class="dashboard-section">
+
+    <h2>Booking Requests</h2>
+
+    <div class="request-card" *ngFor="let booking of bookings">
+
+      <div>
+        <h3>{{ booking.customerName }}</h3>
+        <p>{{ booking.fieldName }}</p>
+        <p>📅 {{ booking.date }}</p>
+        <p>🕒 {{ booking.time }}</p>
+      </div>
+
+      <span
+        class="request-status"
+        [ngClass]="booking.status.toLowerCase()">
+        {{ booking.status }}
+      </span>
+
+      <div class="request-actions"
+           *ngIf="booking.status === 'Pending'">
+
+        <button
+          type="button"
+          class="approve-btn"
+          (click)="approveBooking(booking)">
+          Approve
+        </button>
+
+        <button
+          type="button"
+          class="reject-btn"
+          (click)="rejectBooking(booking)">
+          Reject
+        </button>
+
+      </div>
+
+    </div>
+
+    <p *ngIf="bookings.length === 0">
+      No booking requests yet.
+    </p>
+
+  </div>
+
+</section>

@@ -1,0 +1,44 @@
+
+<header class="navbar">
+
+  <a routerLink="/home" class="logo">
+    <span class="arabic-logo">ملعبنا</span>
+    <span class="english-logo">MALABNA</span>
+  </a>
+
+  <nav class="nav-links">
+    <a routerLink="/home" routerLinkActive="active">Home</a>
+    <a routerLink="/fields" routerLinkActive="active">Fields</a>
+
+    <a
+      routerLink="/my-bookings"
+      routerLinkActive="active"
+      *ngIf="isLoggedIn">
+      My Bookings
+    </a>
+  </nav>
+
+  <div class="nav-actions">
+
+    <!-- Show Login and Register when logged out -->
+    <ng-container *ngIf="!isLoggedIn">
+
+      <a routerLink="/login" class="login-link">Login</a>
+
+      <a routerLink="/register" class="register-btn">
+        Get Started
+      </a>
+
+    </ng-container>
+
+    <!-- Show Logout when logged in -->
+    <button
+      *ngIf="isLoggedIn"
+      class="logout-btn"
+      (click)="logout()">
+      Logout
+    </button>
+
+  </div>
+
+</header>

@@ -1,0 +1,65 @@
+
+<div class="auth-container">
+
+  <div class="auth-card">
+
+    <h1>Welcome Back!</h1>
+
+    <p class="auth-subtitle">
+      Login to your Malabna account
+    </p>
+
+    <!-- Success Message -->
+    <p class="success-message" *ngIf="message">
+      {{ message }}
+    </p>
+
+    <!-- Error Message -->
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <form (ngSubmit)="login()" #loginForm="ngForm">
+
+      <div class="form-group">
+        <label>Email</label>
+
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="user.email"
+          placeholder="Enter your email"
+          required
+          email>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="user.password"
+          placeholder="Enter your password"
+          required
+          minlength="8">
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="loginForm.invalid || isLoading">
+
+        {{ isLoading ? 'Logging in...' : 'Login' }}
+
+      </button>
+
+    </form>
+
+    <p class="auth-switch">
+      Don't have an account?
+      <a routerLink="/register">Create Account</a>
+    </p>
+
+  </div>
+
+</div>

@@ -1,0 +1,29 @@
+
+.footer {
+  background-color: #173d32;
+  color: white;
+  padding: 35px 7%;
+  margin-top: 60px;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.footer h2 {
+  margin: 0 0 8px;
+  color: #7ed6a7;
+}
+
+.footer p {
+  font-size: 13px;
+  color: #d5e5dd;
+}
+
+.copyright {
+  margin: 0;
+}

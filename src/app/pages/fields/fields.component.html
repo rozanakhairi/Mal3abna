@@ -1,0 +1,90 @@
+
+<section class="fields-page">
+
+  <div class="page-header">
+    <span>EXPLORE MALABNA</span>
+    <h1>Find Your Perfect Field</h1>
+    <p>Discover sports fields and find the perfect place for your next game.</p>
+  </div>
+
+  <div class="search-box">
+
+    <input
+      type="text"
+      placeholder="Search for a field..."
+      [(ngModel)]="searchText">
+
+    <select [(ngModel)]="selectedSport">
+      <option value="">All Sports</option>
+      <option value="football">Football</option>
+      <option value="basketball">Basketball</option>
+      <option value="tennis">Tennis</option>
+    </select>
+
+  </div>
+
+  <div class="fields-heading">
+    <h2>Available Fields</h2>
+    <span>Explore our sports fields</span>
+  </div>
+
+  <!-- Loading Message -->
+  <p *ngIf="isLoading">Loading fields...</p>
+
+  <!-- Error Message -->
+  <p class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </p>
+
+  <div class="fields-grid" *ngIf="!isLoading && !errorMessage">
+
+    <div class="field-card" *ngFor="let field of filteredFields">
+
+      <div class="field-image">
+
+        <img
+          *ngIf="field.imageUrl"
+          [src]="field.imageUrl"
+          [alt]="field.name">
+
+        <span *ngIf="!field.imageUrl">
+          {{
+            field.sportType.toLowerCase() === 'football' ? '⚽' :
+            field.sportType.toLowerCase() === 'basketball' ? '🏀' :
+            field.sportType.toLowerCase() === 'tennis' ? '🎾' : '🏟️'
+          }}
+        </span>
+
+      </div>
+
+      <div class="field-info">
+
+        <span class="sport-type">
+          {{ field.sportType | uppercase }}
+        </span>
+
+        <h3>{{ field.name }}</h3>
+
+        <p>📍 {{ field.location }}</p>
+
+        <div class="field-bottom">
+          <strong>
+            {{ field.pricePerHour }} EGP / hour
+          </strong>
+
+          <span>
+            {{ field.available ? 'Available' : 'Not Available' }}
+          </span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <p class="no-results" *ngIf="filteredFields.length === 0">
+      No fields found.
+    </p>
+
+  </div>
+
+</section>
