@@ -4,6 +4,16 @@ import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 
+// Lucide Icons
+import {
+  LucideAngularModule,
+  MapPin,
+  CalendarDays,
+  Wallet,
+  CircleCheck,
+  Trophy
+} from 'lucide-angular';
+
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
@@ -37,7 +47,16 @@ import { FieldDetailsComponent } from './pages/field-details/field-details.compo
     BrowserModule,
     AppRoutingModule,
     FormsModule,
-    HttpClientModule
+    HttpClientModule,
+
+    // Register Lucide icons
+    LucideAngularModule.pick({
+      MapPin,
+      CalendarDays,
+      Wallet,
+      CircleCheck,
+      Trophy
+    })
   ],
   providers: [],
   bootstrap: [AppComponent]

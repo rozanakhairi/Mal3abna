@@ -1,1 +1,175 @@
-<p>field-details works!</p>
+
+<section class="details-page">
+
+  <!-- Loading Message -->
+  <div class="status-message" *ngIf="isLoading">
+    Loading field details...
+  </div>
+
+  <!-- Error Message -->
+  <div class="status-message error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Field Details -->
+  <div class="details-content" *ngIf="field && !isLoading">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a routerLink="/fields">Fields</a>
+      <span>/</span>
+      <span>{{ field.name }}</span>
+    </div>
+
+    <!-- Main Field Image -->
+    <div class="details-image">
+
+      <img
+        *ngIf="field.imageUrl"
+        [src]="field.imageUrl"
+        [alt]="field.name">
+
+      <div class="image-placeholder" *ngIf="!field.imageUrl">
+        <lucide-icon name="trophy" [size]="48"></lucide-icon>
+      </div>
+
+      <span class="image-sport">
+        {{ field.sportType | uppercase }}
+      </span>
+
+    </div>
+
+    <!-- Details Layout -->
+    <div class="details-layout">
+
+      <!-- Field Information -->
+      <div class="field-information">
+
+        <div class="field-heading">
+
+          <div class="field-title">
+            <span class="section-label">
+              MALABNA SPORTS FACILITIES
+            </span>
+
+            <h1>{{ field.name }}</h1>
+
+            <p class="field-location">
+              <lucide-icon name="map-pin" [size]="18"></lucide-icon>
+              {{ field.location }}
+            </p>
+          </div>
+
+          <span
+            class="availability"
+            [class.unavailable]="!field.available">
+
+            {{ field.available ? 'Available' : 'Unavailable' }}
+
+          </span>
+
+        </div>
+
+        <div class="info-divider"></div>
+
+        <!-- About -->
+        <div class="about-section">
+          <h2>About This Field</h2>
+          <p>{{ field.description }}</p>
+        </div>
+
+        <!-- Field Information -->
+        <div class="features-section">
+
+          <h2>Field Information</h2>
+
+          <div class="features-grid">
+
+            <div class="feature-item">
+              <span class="feature-icon">
+                <lucide-icon name="trophy" [size]="21"></lucide-icon>
+              </span>
+
+              <div>
+                <small>Sport Type</small>
+                <strong>{{ field.sportType }}</strong>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <span class="feature-icon">
+                <lucide-icon name="map-pin" [size]="21"></lucide-icon>
+              </span>
+
+              <div>
+                <small>Location</small>
+                <strong>{{ field.location }}</strong>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <span class="feature-icon">
+                <lucide-icon name="wallet" [size]="21"></lucide-icon>
+              </span>
+
+              <div>
+                <small>Price Per Hour</small>
+                <strong>{{ field.pricePerHour }} EGP</strong>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <span class="feature-icon">
+                <lucide-icon name="circle-check" [size]="21"></lucide-icon>
+              </span>
+
+              <div>
+                <small>Booking Status</small>
+                <strong>
+                  {{ field.available ? 'Open for booking' : 'Not available' }}
+                </strong>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Booking Card -->
+      <aside class="booking-card">
+
+        <span class="booking-label">BOOK YOUR GAME</span>
+
+        <div class="booking-price">
+          <strong>{{ field.pricePerHour }} EGP</strong>
+          <span>/ hour</span>
+        </div>
+
+        <div class="booking-divider"></div>
+
+        <h3>Ready to Play?</h3>
+
+        <p>
+          Book this field and enjoy your next game with your friends.
+        </p>
+
+        <button
+          class="book-btn"
+          [disabled]="!field.available">
+
+          {{ field.available ? 'Book Now' : 'Currently Unavailable' }}
+
+        </button>
+
+        <small class="booking-note">
+          Booking requests are subject to owner approval.
+        </small>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+</section>
