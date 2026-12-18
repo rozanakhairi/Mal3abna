@@ -1,40 +1,305 @@
+import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { forkJoin } from 'rxjs';
 
-import { Component } from '@angular/core';
+import { Booking } from '../../models/booking.model';
+import { Field } from '../../models/field.model';
+import { User } from '../../models/user.model';
+import { AdminService, AdminStats } from '../../services/admin.service';
+
+type Tab = 'users' | 'fields' | 'bookings';
 
 @Component({
   selector: 'app-admin-dashboard',
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.css']
 })
-export class AdminDashboardComponent {
+export class AdminDashboardComponent implements OnInit {
 
-  users = [
-    {
-      name: 'Mohamed Ahmed',
-      email: 'mohamed@email.com',
-      role: 'PLAYER',
-      status: 'Active'
-    },
-    {
-      name: 'Ahmed Ali',
-      email: 'ahmed@email.com',
-      role: 'OWNER',
-      status: 'Active'
-    },
-    {
-      name: 'Omar Hassan',
-      email: 'omar@email.com',
-      role: 'PLAYER',
-      status: 'Active'
+  stats: AdminStats = {
+    totalUsers: 0,
+    totalFields: 0,
+    totalBookings: 0
+  };
+
+  users: User[] = [];
+  fields: Field[] = [];
+  bookings: Booking[] = [];
+
+  activeTab: Tab = 'users';
+
+  isLoading = false;
+  errorMessage = '';
+  actionMessage = '';
+  actionError = '';
+
+  // Table controls
+  sortColumn = 'fullName';
+  sortDirection: 1 | -1 = 1;
+  page = 1;
+  pageSize = 8;
+
+  updatingUserId: number | null = null;
+
+  readonly roles = ['PLAYER', 'OWNER', 'ADMIN'];
+
+  constructor(private adminService: AdminService) { }
+
+  ngOnInit(): void {
+    this.loadAll();
+  }
+
+  loadAll(): void {
+
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    forkJoin([
+      this.adminService.getStats(),
+      this.adminService.getUsers(),
+      this.adminService.getFields(),
+      this.adminService.getBookings()
+    ]).subscribe({
+
+      next: ([stats, users, fields, bookings]) => {
+        this.stats = stats || this.stats;
+        this.users = users || [];
+        this.fields = fields || [];
+        this.bookings = (bookings || []).map(booking => ({
+          ...booking,
+          status: (booking.status || 'PENDING').toUpperCase()
+        }));
+        this.isLoading = false;
+      },
+
+      error: (error: HttpErrorResponse) => {
+        this.isLoading = false;
+        this.errorMessage = this.describeError(error, 'Unable to load the dashboard right now.');
+      }
+
+    });
+  }
+
+  // ------------------------------------------------------------------- stats
+
+  /** The dashboard endpoint has no owners count, so it comes from the users list. */
+  get totalOwners(): number {
+    return this.users.filter(user => (user.role || '').toUpperCase() === 'OWNER').length;
+  }
+
+  // --------------------------------------------------------------- tab logic
+
+  selectTab(tab: Tab): void {
+    this.activeTab = tab;
+    this.page = 1;
+    this.sortColumn = tab === 'users' ? 'fullName' : (tab === 'fields' ? 'name' : 'bookingDate');
+    this.sortDirection = 1;
+  }
+
+  sortBy(column: string): void {
+
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 1 ? -1 : 1;
+    } else {
+      this.sortColumn = column;
+      this.sortDirection = 1;
     }
-  ];
 
-  totalOwners = 25;
-  totalFields = 40;
-  totalBookings = 85;
+    this.page = 1;
+  }
 
-  get totalUsers() {
-    return this.users.length;
+  sortArrow(column: string): string {
+    if (this.sortColumn !== column) {
+      return '';
+    }
+    return this.sortDirection === 1 ? '↑' : '↓';
+  }
+
+  // -------------------------------------------------------------- table pages
+
+  get sortedUsers(): User[] {
+    const column = this.sortColumn;
+    const direction = this.sortDirection;
+
+    return [...this.users].sort((a, b) => {
+      const left = String((a as unknown as Record<string, unknown>)[column] ?? '');
+      const right = String((b as unknown as Record<string, unknown>)[column] ?? '');
+      return left.localeCompare(right, undefined, { numeric: true }) * direction;
+    });
+  }
+
+  get pagedUsers(): User[] {
+    const start = (this.page - 1) * this.pageSize;
+    return this.sortedUsers.slice(start, start + this.pageSize);
+  }
+
+  get sortedFields(): Field[] {
+    const column = this.sortColumn;
+    const direction = this.sortDirection;
+
+    return [...this.fields].sort((a, b) => {
+      const left = String((a as unknown as Record<string, unknown>)[column] ?? '');
+      const right = String((b as unknown as Record<string, unknown>)[column] ?? '');
+      return left.localeCompare(right, undefined, { numeric: true }) * direction;
+    });
+  }
+
+  get pagedFields(): Field[] {
+    const start = (this.page - 1) * this.pageSize;
+    return this.sortedFields.slice(start, start + this.pageSize);
+  }
+
+  get sortedBookings(): Booking[] {
+    const column = this.sortColumn;
+    const direction = this.sortDirection;
+
+    return [...this.bookings].sort((a, b) => {
+      const left = String((a as unknown as Record<string, unknown>)[column] ?? '');
+      const right = String((b as unknown as Record<string, unknown>)[column] ?? '');
+      return left.localeCompare(right, undefined, { numeric: true }) * direction;
+    });
+  }
+
+  get pagedBookings(): Booking[] {
+    const start = (this.page - 1) * this.pageSize;
+    return this.sortedBookings.slice(start, start + this.pageSize);
+  }
+
+  get totalRows(): number {
+    if (this.activeTab === 'users') {
+      return this.users.length;
+    }
+    if (this.activeTab === 'fields') {
+      return this.fields.length;
+    }
+    return this.bookings.length;
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalRows / this.pageSize));
+  }
+
+  previousPage(): void {
+    if (this.page > 1) {
+      this.page--;
+    }
+  }
+
+  nextPage(): void {
+    if (this.page < this.totalPages) {
+      this.page++;
+    }
+  }
+
+  // ------------------------------------------------------------- user actions
+
+  changeRole(user: User, role: string): void {
+
+    this.actionMessage = '';
+    this.actionError = '';
+
+    if (role === user.role) {
+      return;
+    }
+
+    this.updatingUserId = user.id;
+
+    this.adminService.updateUser({ ...user, role }).subscribe({
+
+      next: (updated) => {
+        this.updatingUserId = null;
+        this.users = this.users.map(item => item.id === user.id
+          ? { ...item, role: updated && updated.role ? updated.role : role }
+          : item);
+        this.actionMessage = `${user.fullName || user.email} is now ${(updated && updated.role) || role}.`;
+      },
+
+      error: (error: HttpErrorResponse) => {
+        this.updatingUserId = null;
+        this.actionError = this.describeError(error, 'The role could not be changed.');
+        this.loadAll();
+      }
+
+    });
+  }
+
+  deleteUser(user: User): void {
+
+    const confirmed = window.confirm(
+      `Delete ${user.fullName || user.email}? This cannot be undone.`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.actionMessage = '';
+    this.actionError = '';
+
+    this.adminService.deleteUser(user.id).subscribe({
+
+      next: () => {
+        this.users = this.users.filter(item => item.id !== user.id);
+        this.actionMessage = `${user.fullName || user.email} was deleted.`;
+      },
+
+      error: (error: HttpErrorResponse) => {
+        this.actionError = this.describeError(error, 'The account could not be deleted.');
+      }
+
+    });
+  }
+
+  // ----------------------------------------------------------------- helpers
+
+  formatDate(value: string): string {
+
+    if (!value) {
+      return '-';
+    }
+
+    const parts = value.split('-');
+
+    if (parts.length !== 3) {
+      return value;
+    }
+
+    const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+
+    return isNaN(date.getTime())
+      ? value
+      : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  formatTime(value: string): string {
+    return value ? value.slice(0, 5) : '-';
+  }
+
+  statusClass(status: string): string {
+    return (status || 'PENDING').toLowerCase();
+  }
+
+  private describeError(error: HttpErrorResponse, fallback: string): string {
+
+    if (error.status === 0) {
+      return 'Could not reach the server. Check your connection and try again.';
+    }
+
+    if (error.status === 403) {
+      return 'This account is not allowed to see the admin data.';
+    }
+
+    if (error.status === 401) {
+      return 'Your session ended. Please sign in again.';
+    }
+
+    const body = error.error;
+
+    if (body && typeof body === 'object' && typeof body.message === 'string' && body.message) {
+      return body.message;
+    }
+
+    return fallback;
   }
 
 }
