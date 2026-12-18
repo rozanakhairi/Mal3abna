@@ -28,6 +28,9 @@ export class LoginComponent {
   ) {
     // A message handed over by the register page, e.g. after a manual sign-in is needed
     const incoming = this.route.snapshot.queryParamMap.get('message');
+    if (this.route.snapshot.queryParamMap.has('inactive')) {
+      this.errorMessage = 'Your account is not active. Sign in to check its current status.';
+    }
 
     if (incoming) {
       this.message = incoming;
@@ -74,8 +77,16 @@ export class LoginComponent {
       return 'Invalid email or password.';
     }
 
-    // There is no ControllerAdvice yet, so the body may be empty
     const body = error.error;
+    if (error.status === 403) {
+      if (body?.message === 'Your owner account is waiting for admin approval') {
+        return 'Your owner account is waiting for admin approval. You can sign in after it is approved.';
+      }
+      if (body?.message === 'Your account has been suspended') {
+        return 'Your account has been suspended. Contact the site admin if you think this is a mistake.';
+      }
+      return 'Your account is not active. Contact the site admin if you need help.';
+    }
 
     if (body && typeof body === 'object' && typeof body.message === 'string' && body.message) {
       return body.message;
