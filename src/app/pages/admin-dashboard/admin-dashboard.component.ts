@@ -4,7 +4,8 @@ import { forkJoin } from 'rxjs';
 
 import { Booking } from '../../models/booking.model';
 import { Field } from '../../models/field.model';
-import { User } from '../../models/user.model';
+import { AccountStatus, User } from '../../models/user.model';
+import { AuthService } from '../../services/auth.service';
 import { AdminService, AdminStats } from '../../services/admin.service';
 
 type Tab = 'users' | 'fields' | 'bookings';
@@ -43,7 +44,9 @@ export class AdminDashboardComponent implements OnInit {
 
   readonly roles = ['PLAYER', 'OWNER', 'ADMIN'];
 
-  constructor(private adminService: AdminService) { }
+  readonly accountStatuses: AccountStatus[] = ['ACTIVE', 'PENDING', 'SUSPENDED'];
+
+  constructor(private adminService: AdminService, private authService: AuthService) { }
 
   ngOnInit(): void {
     this.loadAll();
@@ -198,7 +201,7 @@ export class AdminDashboardComponent implements OnInit {
     this.actionMessage = '';
     this.actionError = '';
 
-    if (role === user.role) {
+    if (role === user.role || this.updatingUserId !== null || this.isOwnAccount(user)) {
       return;
     }
 
@@ -220,6 +223,40 @@ export class AdminDashboardComponent implements OnInit {
         this.loadAll();
       }
 
+    });
+  }
+
+  isOwnAccount(user: User): boolean {
+    return this.authService.getUserId() === user.id ||
+      this.authService.getEmail().toLowerCase() === user.email.toLowerCase();
+  }
+
+  changeAccountStatus(user: User, select: HTMLSelectElement): void {
+    const status = this.accountStatuses.find(value => value === select.value);
+    // Keep the screen on the last confirmed value until the server saves the change.
+    select.value = user.status || '';
+    if (!status || status === user.status || this.updatingUserId !== null || this.isOwnAccount(user)) {
+      return;
+    }
+    if (status === 'SUSPENDED' && !window.confirm(
+      `Suspend ${user.fullName || user.email}? They will no longer be able to sign in.`
+    )) {
+      return;
+    }
+
+    this.actionError = '';
+    this.actionMessage = '';
+    this.updatingUserId = user.id;
+    this.adminService.updateUserStatus(user.id, status).subscribe({
+      next: updated => {
+        this.updatingUserId = null;
+        this.users = this.users.map(item => item.id === user.id ? { ...item, status: updated.status } : item);
+        this.actionMessage = `${user.fullName || user.email}: ${updated.status?.toLowerCase() || 'status updated'}.`;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.updatingUserId = null;
+        this.actionError = this.describeError(error, 'The account status could not be changed. Try again.');
+      }
     });
   }
 
@@ -286,7 +323,7 @@ export class AdminDashboardComponent implements OnInit {
     }
 
     if (error.status === 403) {
-      return 'This account is not allowed to see the admin data.';
+      return 'This account does not have permission for that action.';
     }
 
     if (error.status === 401) {
