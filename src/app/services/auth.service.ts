@@ -107,9 +107,9 @@ export class AuthService {
     const claims = this.decodeToken(response ? response.token : undefined);
 
     const user: CurrentUser = {
-      id: response && response.id !== undefined && response.id !== null
+      id: typeof response?.id === 'number' && Number.isSafeInteger(response.id) && response.id > 0
         ? response.id
-        : this.idFromClaims(claims),
+        : null,
       email: (response && response.email) || this.stringClaim(claims, 'sub'),
       role: ((response && response.role) || this.stringClaim(claims, 'role')).toUpperCase(),
       fullName: (response && response.fullName) || null
@@ -121,6 +121,20 @@ export class AuthService {
 
     if (user.id === null || !user.fullName) {
       this.refreshProfile().pipe(catchError(() => of(null))).subscribe();
+    }
+  }
+
+  /** The booking API derives playerId from the same signed-in account as the request. */
+  rememberBookingPlayerId(playerId: number, requestToken: string | null): void {
+    if (!requestToken || requestToken !== this.getToken() ||
+        !Number.isSafeInteger(playerId) || playerId <= 0) {
+      return;
+    }
+    const user = this.readStoredUser();
+    if (user?.role === 'PLAYER') {
+      const updated = { ...user, id: playerId };
+      this.persist(updated);
+      this.currentUser.next(updated);
     }
   }
 
@@ -239,26 +253,6 @@ export class AuthService {
 
     const value = claims[key];
     return typeof value === 'string' ? value : '';
-  }
-
-  private idFromClaims(claims: { [key: string]: unknown } | null): number | null {
-    if (!claims) {
-      return null;
-    }
-
-    const candidates = [claims['id'], claims['userId'], claims['uid'], claims['sub']];
-
-    for (const candidate of candidates) {
-      if (candidate === undefined || candidate === null) {
-        continue;
-      }
-      const value = Number(candidate);
-      if (!isNaN(value)) {
-        return value;
-      }
-    }
-
-    return null;
   }
 
   private decodeToken(token?: string): { [key: string]: unknown } | null {
