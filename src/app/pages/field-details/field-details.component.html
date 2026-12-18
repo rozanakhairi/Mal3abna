@@ -50,11 +50,12 @@
       <div class="details-image">
 
         <img
-          *ngIf="field.imageUrl"
+          *ngIf="field.imageUrl?.trim()"
           [src]="field.imageUrl"
+          (error)="field.imageUrl = ''"
           [alt]="field.name">
 
-        <div class="image-placeholder" *ngIf="!field.imageUrl">
+        <div class="image-placeholder" *ngIf="!field.imageUrl?.trim()">
           <lucide-icon name="trophy" [size]="44"></lucide-icon>
         </div>
 
