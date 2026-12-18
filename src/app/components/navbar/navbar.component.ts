@@ -1,7 +1,8 @@
-
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
+
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -12,8 +13,12 @@ import { AuthService } from '../../services/auth.service';
 export class NavbarComponent implements OnInit, OnDestroy {
 
   isLoggedIn = false;
+  role = '';
+  displayName = '';
+  menuOpen = false;
 
-  private authSubscription!: Subscription;
+  private authSubscription?: Subscription;
+  private routerSubscription?: Subscription;
 
   constructor(
     private authService: AuthService,
@@ -22,29 +27,37 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
 
-    // Listen for login and logout changes
-    this.authSubscription = this.authService.isLoggedIn$.subscribe(
-      status => {
-        this.isLoggedIn = status;
-      }
-    );
+    // React to login, logout and profile changes
+    this.authSubscription = this.authService.currentUser$.subscribe(user => {
+      this.isLoggedIn = !!user;
+      this.role = user ? user.role : '';
+      this.displayName = user ? (user.fullName || user.email) : '';
+    });
 
+    // Close the mobile menu after every navigation
+    this.routerSubscription = this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => {
+        this.menuOpen = false;
+      });
   }
 
-  // Logout user
-  logout() {
+  toggleMenu(): void {
+    this.menuOpen = !this.menuOpen;
+  }
 
+  closeMenu(): void {
+    this.menuOpen = false;
+  }
+
+  logout(): void {
     this.authService.logout();
-
+    this.menuOpen = false;
     this.router.navigate(['/home']);
-
   }
 
   ngOnDestroy(): void {
-
-    // Unsubscribe when component is destroyed
-    this.authSubscription.unsubscribe();
-
+    this.authSubscription?.unsubscribe();
+    this.routerSubscription?.unsubscribe();
   }
-
 }
