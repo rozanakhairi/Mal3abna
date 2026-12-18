@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 
 import { AuthService } from '../services/auth.service';
 
@@ -14,17 +17,21 @@ export class RoleGuard implements CanActivate {
     private router: Router
   ) { }
 
-  canActivate(route: ActivatedRouteSnapshot): boolean {
-
+  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> {
     const allowed = (route.data['roles'] as string[]) || [];
-    const role = this.authService.getRole();
+    const checkRole = (role: string): boolean | UrlTree => {
+      if (!this.authService.isLoggedIn()) {
+        return this.router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+      }
+      return allowed.length === 0 || allowed.includes(role)
+        ? true
+        : this.router.parseUrl(this.authService.homeForRole(role));
+    };
 
-    if (allowed.length === 0 || allowed.indexOf(role) !== -1) {
-      return true;
-    }
-
-    this.router.navigate([this.authService.homeForRole(role)]);
-
-    return false;
+    // Refresh the navigation role. The server always enforces permissions independently.
+    return this.authService.refreshProfile(true).pipe(
+      map(user => checkRole(user?.role || this.authService.getRole())),
+      catchError(() => of(this.authService.getToken() ? checkRole(this.authService.getRole()) : false))
+    );
   }
 }
