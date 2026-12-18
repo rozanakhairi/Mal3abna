@@ -9,7 +9,7 @@
           <p>Every account, field and booking on Malabna in one place.</p>
         </div>
 
-        <button type="button" class="btn-outline" (click)="loadAll()" [disabled]="isLoading">
+        <button type="button" class="btn-outline" (click)="loadAll()" [disabled]="isLoading || updatingUserId !== null">
           <lucide-icon name="refresh-cw" [size]="16"></lucide-icon>
           Refresh
         </button>
@@ -58,8 +58,8 @@
 
       </div>
 
-      <p class="notice notice-success" *ngIf="actionMessage">{{ actionMessage }}</p>
-      <p class="notice notice-error" *ngIf="actionError">{{ actionError }}</p>
+      <p class="notice notice-success" role="status" *ngIf="actionMessage">{{ actionMessage }}</p>
+      <p class="notice notice-error" role="alert" *ngIf="actionError">{{ actionError }}</p>
 
       <!-- Tabs -->
       <div class="tabs" role="tablist">
@@ -93,6 +93,7 @@
                 <th (click)="sortBy('email')">Email {{ sortArrow('email') }}</th>
                 <th (click)="sortBy('phone')">Phone {{ sortArrow('phone') }}</th>
                 <th (click)="sortBy('role')">Role {{ sortArrow('role') }}</th>
+                <th (click)="sortBy('status')">Account status {{ sortArrow('status') }}</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -110,7 +111,7 @@
                     class="role-select"
                     [ngModel]="user.role"
                     (ngModelChange)="changeRole(user, $event)"
-                    [disabled]="updatingUserId === user.id"
+                    [disabled]="updatingUserId !== null || isOwnAccount(user)"
                     [name]="'role-' + user.id">
 
                     <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
@@ -118,8 +119,27 @@
                   </select>
                 </td>
 
+                <td data-label="Account status">
+                  <div class="account-controls">
+                    <span class="status-pill" [class.approved]="user.status === 'ACTIVE'"
+                      [class.pending]="user.status === 'PENDING'" [class.rejected]="user.status === 'SUSPENDED'">
+                      {{ user.status || 'Unknown' }}
+                    </span>
+                    <select *ngIf="!isOwnAccount(user)" #statusSelect class="role-select"
+                      [value]="user.status || ''" (change)="changeAccountStatus(user, statusSelect)"
+                      [disabled]="updatingUserId !== null"
+                      [attr.aria-label]="'Change account status for ' + (user.fullName || user.email)">
+                      <option value="" disabled>Set status</option>
+                      <option *ngFor="let status of accountStatuses" [value]="status"
+                        [selected]="status === user.status">{{ status | titlecase }}</option>
+                    </select>
+                    <span *ngIf="updatingUserId === user.id" class="spinner" aria-label="Saving"></span>
+                  </div>
+                </td>
+
                 <td data-label="Actions">
-                  <button type="button" class="icon-btn danger" (click)="deleteUser(user)" aria-label="Delete account">
+                  <button type="button" class="icon-btn danger" (click)="deleteUser(user)"
+                    [disabled]="updatingUserId !== null || isOwnAccount(user)" aria-label="Delete account">
                     <lucide-icon name="trash-2" [size]="16"></lucide-icon>
                   </button>
                 </td>
