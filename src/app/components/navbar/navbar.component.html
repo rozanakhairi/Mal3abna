@@ -1,26 +1,71 @@
-
 <header class="navbar">
 
-  <a routerLink="/home" class="logo">
+  <a routerLink="/home" class="logo" (click)="closeMenu()">
     <span class="arabic-logo">ملعبنا</span>
     <span class="english-logo">MALABNA</span>
   </a>
 
-  <nav class="nav-links">
-    <a routerLink="/home" routerLinkActive="active">Home</a>
-    <a routerLink="/fields" routerLinkActive="active">Fields</a>
+  <!-- Mobile menu button -->
+  <button
+    type="button"
+    class="menu-toggle"
+    (click)="toggleMenu()"
+    [attr.aria-expanded]="menuOpen"
+    aria-label="Toggle navigation menu">
 
+    <lucide-icon [name]="menuOpen ? 'x' : 'menu'" [size]="22"></lucide-icon>
+
+  </button>
+
+  <nav class="nav-links" [class.open]="menuOpen">
+
+    <a routerLink="/home" routerLinkActive="active" (click)="closeMenu()">Home</a>
+    <a routerLink="/fields" routerLinkActive="active" (click)="closeMenu()">Fields</a>
+
+    <!-- Links depend on who is signed in -->
     <a
+      *ngIf="isLoggedIn && role === 'PLAYER'"
       routerLink="/my-bookings"
       routerLinkActive="active"
-      *ngIf="isLoggedIn">
+      (click)="closeMenu()">
       My Bookings
     </a>
+
+    <a
+      *ngIf="role === 'OWNER'"
+      routerLink="/owner-dashboard"
+      routerLinkActive="active"
+      (click)="closeMenu()">
+      Owner Dashboard
+    </a>
+
+    <a
+      *ngIf="role === 'ADMIN'"
+      routerLink="/admin-dashboard"
+      routerLinkActive="active"
+      (click)="closeMenu()">
+      Admin Dashboard
+    </a>
+
+    <!-- Actions inside the mobile menu -->
+    <div class="mobile-actions">
+
+      <ng-container *ngIf="!isLoggedIn">
+        <a routerLink="/login" class="login-link" (click)="closeMenu()">Login</a>
+        <a routerLink="/register" class="register-btn" (click)="closeMenu()">Get Started</a>
+      </ng-container>
+
+      <button *ngIf="isLoggedIn" class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+
+    </div>
+
   </nav>
 
+  <!-- Actions on wider screens -->
   <div class="nav-actions">
 
-    <!-- Show Login and Register when logged out -->
     <ng-container *ngIf="!isLoggedIn">
 
       <a routerLink="/login" class="login-link">Login</a>
@@ -31,13 +76,18 @@
 
     </ng-container>
 
-    <!-- Show Logout when logged in -->
-    <button
-      *ngIf="isLoggedIn"
-      class="logout-btn"
-      (click)="logout()">
-      Logout
-    </button>
+    <ng-container *ngIf="isLoggedIn">
+
+      <span class="user-chip" *ngIf="displayName">
+        <lucide-icon name="user-round" [size]="16"></lucide-icon>
+        <span class="user-name">{{ displayName }}</span>
+      </span>
+
+      <button class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+
+    </ng-container>
 
   </div>
 
