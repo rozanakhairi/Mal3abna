@@ -1,4 +1,3 @@
-
 <section class="fields-page">
 
   <div class="page-header">
@@ -11,25 +10,32 @@
 
     <input
       type="text"
-      placeholder="Search for a field..."
+      name="search"
+      placeholder="Search by name, area or sport..."
       [(ngModel)]="searchText">
 
-    <select [(ngModel)]="selectedSport">
+    <select name="sport" [(ngModel)]="selectedSport">
       <option value="">All Sports</option>
-      <option value="football">Football</option>
-      <option value="basketball">Basketball</option>
-      <option value="tennis">Tennis</option>
+      <option *ngFor="let sport of sports" [value]="sport">
+        {{ sport }}
+      </option>
     </select>
 
   </div>
 
+  <!-- Honest heading: this list is every field, not only the available ones -->
   <div class="fields-heading">
-    <h2>Available Fields</h2>
-    <span>Explore our sports fields</span>
+    <h2>All Fields</h2>
+    <span>
+      {{ filteredFields.length }} of {{ fields.length }} fields
+      · {{ availableCount }} available to book
+    </span>
   </div>
 
   <!-- Loading Message -->
-  <p *ngIf="isLoading">Loading fields...</p>
+  <p class="loading-message" *ngIf="isLoading">
+    <span class="spinner"></span> Loading fields...
+  </p>
 
   <!-- Error Message -->
   <p class="error-message" *ngIf="errorMessage">
@@ -38,7 +44,10 @@
 
   <div class="fields-grid" *ngIf="!isLoading && !errorMessage">
 
-    <div class="field-card" *ngFor="let field of filteredFields">
+    <a
+      class="field-card"
+      *ngFor="let field of filteredFields"
+      [routerLink]="['/field-details', field.id]">
 
       <div class="field-image">
 
@@ -47,12 +56,12 @@
           [src]="field.imageUrl"
           [alt]="field.name">
 
-        <span *ngIf="!field.imageUrl">
-          {{
-            field.sportType.toLowerCase() === 'football' ? '⚽' :
-            field.sportType.toLowerCase() === 'basketball' ? '🏀' :
-            field.sportType.toLowerCase() === 'tennis' ? '🎾' : '🏟️'
-          }}
+        <span *ngIf="!field.imageUrl" class="image-placeholder">
+          <lucide-icon name="trophy" [size]="40"></lucide-icon>
+        </span>
+
+        <span class="availability-badge" [class.unavailable]="!field.available">
+          {{ field.available ? 'Available' : 'Not available' }}
         </span>
 
       </div>
@@ -60,29 +69,33 @@
       <div class="field-info">
 
         <span class="sport-type">
-          {{ field.sportType | uppercase }}
+          {{ sportLabel(field) }}
         </span>
 
         <h3>{{ field.name }}</h3>
 
-        <p>📍 {{ field.location }}</p>
+        <p class="field-location">
+          <lucide-icon name="map-pin" [size]="15"></lucide-icon>
+          {{ field.location }}
+        </p>
 
         <div class="field-bottom">
           <strong>
             {{ field.pricePerHour }} EGP / hour
           </strong>
 
-          <span>
-            {{ field.available ? 'Available' : 'Not Available' }}
+          <span class="details-link">
+            Details
+            <lucide-icon name="arrow-right" [size]="15"></lucide-icon>
           </span>
         </div>
 
       </div>
 
-    </div>
+    </a>
 
     <p class="no-results" *ngIf="filteredFields.length === 0">
-      No fields found.
+      No fields match your search.
     </p>
 
   </div>
