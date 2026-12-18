@@ -1,102 +1,131 @@
 <section class="fields-page">
 
-  <div class="page-header">
-    <span>EXPLORE MALABNA</span>
-    <h1>Find Your Perfect Field</h1>
-    <p>Discover sports fields and find the perfect place for your next game.</p>
-  </div>
+  <div class="page-intro">
+    <div class="container">
 
-  <div class="search-box">
-
-    <input
-      type="text"
-      name="search"
-      placeholder="Search by name, area or sport..."
-      [(ngModel)]="searchText">
-
-    <select name="sport" [(ngModel)]="selectedSport">
-      <option value="">All Sports</option>
-      <option *ngFor="let sport of sports" [value]="sport">
-        {{ sport }}
-      </option>
-    </select>
-
-  </div>
-
-  <!-- Honest heading: this list is every field, not only the available ones -->
-  <div class="fields-heading">
-    <h2>All Fields</h2>
-    <span>
-      {{ filteredFields.length }} of {{ fields.length }} fields
-      · {{ availableCount }} available to book
-    </span>
-  </div>
-
-  <!-- Loading Message -->
-  <p class="loading-message" *ngIf="isLoading">
-    <span class="spinner"></span> Loading fields...
-  </p>
-
-  <!-- Error Message -->
-  <p class="error-message" *ngIf="errorMessage">
-    {{ errorMessage }}
-  </p>
-
-  <div class="fields-grid" *ngIf="!isLoading && !errorMessage">
-
-    <a
-      class="field-card"
-      *ngFor="let field of filteredFields"
-      [routerLink]="['/field-details', field.id]">
-
-      <div class="field-image">
-
-        <img
-          *ngIf="field.imageUrl"
-          [src]="field.imageUrl"
-          [alt]="field.name">
-
-        <span *ngIf="!field.imageUrl" class="image-placeholder">
-          <lucide-icon name="trophy" [size]="40"></lucide-icon>
-        </span>
-
-        <span class="availability-badge" [class.unavailable]="!field.available">
-          {{ field.available ? 'Available' : 'Not available' }}
-        </span>
-
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Explore Malabna</span>
+          <h1>Find your perfect field</h1>
+          <p>Every pitch listed in Assiut, with the price per hour and whether it is open for booking right now.</p>
+        </div>
       </div>
 
-      <div class="field-info">
+      <div class="search-box">
 
-        <span class="sport-type">
-          {{ sportLabel(field) }}
-        </span>
+        <div class="search-field">
+          <lucide-icon name="search" [size]="18"></lucide-icon>
+          <input
+            type="text"
+            name="search"
+            placeholder="Search by name, area or sport..."
+            [(ngModel)]="searchText">
+        </div>
 
-        <h3>{{ field.name }}</h3>
-
-        <p class="field-location">
-          <lucide-icon name="map-pin" [size]="15"></lucide-icon>
-          {{ field.location }}
-        </p>
-
-        <div class="field-bottom">
-          <strong>
-            {{ field.pricePerHour }} EGP / hour
-          </strong>
-
-          <span class="details-link">
-            Details
-            <lucide-icon name="arrow-right" [size]="15"></lucide-icon>
-          </span>
+        <div class="search-select">
+          <select name="sport" [(ngModel)]="selectedSport">
+            <option value="">All sports</option>
+            <option *ngFor="let sport of sports" [value]="sport">
+              {{ sport }}
+            </option>
+          </select>
         </div>
 
       </div>
 
-    </a>
+    </div>
+  </div>
 
-    <p class="no-results" *ngIf="filteredFields.length === 0">
-      No fields match your search.
+  <div class="container results">
+
+    <!-- Honest heading: this list is every field, not only the available ones -->
+    <div class="results-head">
+      <h2>All fields</h2>
+      <span class="results-count">
+        {{ filteredFields.length }} of {{ fields.length }} fields
+        <span class="sep">·</span>
+        {{ availableCount }} available to book
+      </span>
+    </div>
+
+    <!-- Loading Message -->
+    <p class="loading-line" *ngIf="isLoading">
+      <span class="spinner"></span> Loading fields...
     </p>
+
+    <!-- Error Message -->
+    <div class="state state-error" *ngIf="!isLoading && errorMessage">
+      <span class="state-icon">
+        <lucide-icon name="circle-alert" [size]="24"></lucide-icon>
+      </span>
+      <h3>We could not load the fields</h3>
+      <p>{{ errorMessage }}</p>
+    </div>
+
+    <div class="fields-grid" *ngIf="!isLoading && !errorMessage">
+
+      <a
+        class="field-card"
+        *ngFor="let field of filteredFields"
+        [routerLink]="['/field-details', field.id]">
+
+        <div class="field-media">
+
+          <img
+            *ngIf="field.imageUrl"
+            [src]="field.imageUrl"
+            [alt]="field.name">
+
+          <span *ngIf="!field.imageUrl" class="image-placeholder">
+            <lucide-icon name="trophy" [size]="34"></lucide-icon>
+          </span>
+
+          <span
+            class="badge"
+            [class.badge-available]="field.available"
+            [class.badge-unavailable]="!field.available">
+            {{ field.available ? 'Available' : 'Not available' }}
+          </span>
+
+        </div>
+
+        <div class="field-body">
+
+          <span class="chip">{{ sportLabel(field) }}</span>
+
+          <h3 class="field-title">{{ field.name }}</h3>
+
+          <p class="field-location">
+            <lucide-icon name="map-pin" [size]="15"></lucide-icon>
+            {{ field.location }}
+          </p>
+
+          <div class="field-foot">
+
+            <p class="field-price">
+              {{ field.pricePerHour }} EGP <span>/ hour</span>
+            </p>
+
+            <span class="field-link">
+              Details
+              <lucide-icon name="arrow-right" [size]="15"></lucide-icon>
+            </span>
+
+          </div>
+
+        </div>
+
+      </a>
+
+    </div>
+
+    <div class="state" *ngIf="!isLoading && !errorMessage && filteredFields.length === 0">
+      <span class="state-icon">
+        <lucide-icon name="search" [size]="24"></lucide-icon>
+      </span>
+      <h3>No fields match your search</h3>
+      <p>Try a different area, or clear the sport filter to see every pitch again.</p>
+    </div>
 
   </div>
 
