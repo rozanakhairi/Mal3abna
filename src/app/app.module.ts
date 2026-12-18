@@ -53,6 +53,7 @@ import { ErrorComponent } from './pages/error/error.component';
 
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { FooterComponent } from './components/footer/footer.component';
+import { ConfirmationDialogComponent } from './components/confirmation-dialog.component';
 
 import { AuthInterceptor } from './interceptors/auth.interceptor';
 
@@ -77,6 +78,7 @@ import { AuthInterceptor } from './interceptors/auth.interceptor';
     AppRoutingModule,
     FormsModule,
     HttpClientModule,
+    ConfirmationDialogComponent,
 
     // Register the Lucide icons used across the app
     LucideAngularModule.pick({
