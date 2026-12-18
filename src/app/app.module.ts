@@ -1,17 +1,40 @@
-
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 
 // Lucide Icons
 import {
   LucideAngularModule,
-  MapPin,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpDown,
+  Ban,
+  Building2,
   CalendarDays,
-  Wallet,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
   CircleCheck,
-  Trophy
+  Clock,
+  Inbox,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Menu,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Star,
+  Trash2,
+  Trophy,
+  UserRound,
+  Users,
+  Wallet,
+  X
 } from 'lucide-angular';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -21,13 +44,17 @@ import { HomeComponent } from './pages/home/home.component';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
 import { FieldsComponent } from './pages/fields/fields.component';
+import { FieldDetailsComponent } from './pages/field-details/field-details.component';
 import { MyBookingsComponent } from './pages/my-bookings/my-bookings.component';
 import { OwnerDashboardComponent } from './pages/owner-dashboard/owner-dashboard.component';
 import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
+import { NotFoundComponent } from './pages/not-found/not-found.component';
+import { ErrorComponent } from './pages/error/error.component';
 
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { FooterComponent } from './components/footer/footer.component';
-import { FieldDetailsComponent } from './pages/field-details/field-details.component';
+
+import { AuthInterceptor } from './interceptors/auth.interceptor';
 
 @NgModule({
   declarations: [
@@ -36,12 +63,14 @@ import { FieldDetailsComponent } from './pages/field-details/field-details.compo
     LoginComponent,
     RegisterComponent,
     FieldsComponent,
+    FieldDetailsComponent,
     MyBookingsComponent,
     OwnerDashboardComponent,
     AdminDashboardComponent,
+    NotFoundComponent,
+    ErrorComponent,
     NavbarComponent,
-    FooterComponent,
-    FieldDetailsComponent
+    FooterComponent
   ],
   imports: [
     BrowserModule,
@@ -49,16 +78,42 @@ import { FieldDetailsComponent } from './pages/field-details/field-details.compo
     FormsModule,
     HttpClientModule,
 
-    // Register Lucide icons
+    // Register the Lucide icons used across the app
     LucideAngularModule.pick({
-      MapPin,
+      ArrowLeft,
+      ArrowRight,
+      ArrowUpDown,
+      Ban,
+      Building2,
       CalendarDays,
-      Wallet,
+      Check,
+      ChevronLeft,
+      ChevronRight,
+      CircleAlert,
       CircleCheck,
-      Trophy
+      Clock,
+      Inbox,
+      LayoutDashboard,
+      LogOut,
+      MapPin,
+      Menu,
+      Pencil,
+      Plus,
+      RefreshCw,
+      Search,
+      ShieldCheck,
+      Star,
+      Trash2,
+      Trophy,
+      UserRound,
+      Users,
+      Wallet,
+      X
     })
   ],
-  providers: [],
+  providers: [
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
