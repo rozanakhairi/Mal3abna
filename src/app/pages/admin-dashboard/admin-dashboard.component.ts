@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { Booking } from '../../models/booking.model';
 import { Field } from '../../models/field.model';
@@ -10,6 +11,7 @@ import { BookingService } from '../../services/booking.service';
 import { AdminService, AdminStats } from '../../services/admin.service';
 
 type Tab = 'users' | 'fields' | 'bookings';
+type DashboardPart = 'stats' | Tab;
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -31,6 +33,7 @@ export class AdminDashboardComponent implements OnInit {
   activeTab: Tab = 'users';
 
   isLoading = false;
+  dataErrors: Record<DashboardPart, string> = { stats: '', users: '', fields: '', bookings: '' };
   errorMessage = '';
   actionMessage = '';
   actionError = '';
@@ -59,34 +62,42 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   loadAll(): void {
-
+    if (this.isLoading || this.updatingUserId !== null || this.updatingBookingId !== null) { return; }
     this.isLoading = true;
-    this.errorMessage = '';
+    this.dataErrors = { stats: '', users: '', fields: '', bookings: '' };
 
     forkJoin([
-      this.adminService.getStats(),
-      this.adminService.getUsers(),
-      this.adminService.getFields(),
-      this.adminService.getBookings()
-    ]).subscribe({
-
-      next: ([stats, users, fields, bookings]) => {
-        this.stats = stats || this.stats;
-        this.users = users || [];
-        this.fields = fields || [];
-        this.bookings = (bookings || []).map(booking => ({
-          ...booking,
-          status: (booking.status || 'PENDING').toUpperCase()
-        }));
-        this.isLoading = false;
-      },
-
-      error: (error: HttpErrorResponse) => {
-        this.isLoading = false;
-        this.errorMessage = this.describeError(error, 'Unable to load the dashboard right now.');
+      this.loadPart(this.adminService.getStats(), 'stats'),
+      this.loadPart(this.adminService.getUsers(), 'users'),
+      this.loadPart(this.adminService.getFields(), 'fields'),
+      this.loadPart(this.adminService.getBookings(), 'bookings')
+    ]).subscribe(([stats, users, fields, bookings]) => {
+      this.isLoading = false;
+      if (stats && [stats.totalUsers, stats.totalFields, stats.totalBookings].every(Number.isFinite)) {
+        this.stats = stats;
+      } else {
+        this.dataErrors.stats ||= 'The server did not return totals.';
       }
-
+      this.users = this.asList(users, 'users');
+      this.fields = this.asList(fields, 'fields');
+      this.bookings = this.asList(bookings, 'bookings').map(booking => ({
+        ...booking,
+        status: (booking.status || 'PENDING').toUpperCase()
+      }));
     });
+  }
+
+  private loadPart<T>(request: Observable<T>, part: DashboardPart): Observable<T | null> {
+    return request.pipe(catchError((error: HttpErrorResponse) => {
+      this.dataErrors[part] = this.describeError(error, `Unable to load ${part === 'stats' ? 'totals' : part}.`);
+      return of(null);
+    }));
+  }
+
+  private asList<T>(response: T[] | null, part: Tab): T[] {
+    if (Array.isArray(response)) { return response; }
+    this.dataErrors[part] ||= `The server did not return a ${part} list.`;
+    return [];
   }
 
   // ------------------------------------------------------------------- stats
@@ -267,6 +278,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   deleteUser(user: User): void {
+    if (this.isOwnAccount(user) || this.updatingUserId !== null) { return; }
 
     const confirmed = window.confirm(
       `Delete ${user.fullName || user.email}? This cannot be undone.`
@@ -279,14 +291,17 @@ export class AdminDashboardComponent implements OnInit {
     this.actionMessage = '';
     this.actionError = '';
 
+    this.updatingUserId = user.id;
     this.adminService.deleteUser(user.id).subscribe({
 
       next: () => {
+        this.updatingUserId = null;
         this.users = this.users.filter(item => item.id !== user.id);
         this.actionMessage = `${user.fullName || user.email} was deleted.`;
       },
 
       error: (error: HttpErrorResponse) => {
+        this.updatingUserId = null;
         this.actionError = this.describeError(error, 'The account could not be deleted.');
       }
 
@@ -365,10 +380,13 @@ export class AdminDashboardComponent implements OnInit {
       return 'Your session ended. Please sign in again.';
     }
 
-    const body = error.error;
-
-    if (body && typeof body === 'object' && typeof body.message === 'string' && body.message) {
-      return body.message;
+    if (error.status === 409) {
+      if (error.error?.message === 'Cannot delete this owner because they still have fields') {
+        return 'Cannot delete this owner because they still have fields.';
+      }
+      if (error.error?.message === 'Cannot delete this player because they still have bookings') {
+        return 'Cannot delete this player because they still have bookings.';
+      }
     }
 
     return fallback;
