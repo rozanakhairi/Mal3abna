@@ -7,6 +7,7 @@ import { Booking } from '../../models/booking.model';
 import { Field, FieldRequest } from '../../models/field.model';
 import { AuthService } from '../../services/auth.service';
 import { BookingService } from '../../services/booking.service';
+import { ConfirmationDialogService } from '../../components/confirmation-dialog.component';
 import { FieldService } from '../../services/field.service';
 
 @Component({
@@ -65,7 +66,8 @@ export class OwnerDashboardComponent implements OnInit {
     private authService: AuthService,
     private fieldService: FieldService,
     private bookingService: BookingService,
-    private router: Router
+    private router: Router,
+    private confirmation: ConfirmationDialogService
   ) { }
 
   ngOnInit(): void {
@@ -266,10 +268,17 @@ export class OwnerDashboardComponent implements OnInit {
     });
   }
 
-  deleteField(field: Field): void {
+  async deleteField(field: Field): Promise<void> {
     if (this.deletingFieldId !== null || this.isSaving || field.ownerId !== this.authService.getUserId()) { return; }
 
-    const confirmed = window.confirm(`Delete "${field.name}"? This cannot be undone.`);
+    const confirmed = await this.confirmation.confirm({
+      title: 'Delete field?',
+      question: 'This removes the field permanently. You cannot undo it.',
+      entity: field.name,
+      detail: field.location || undefined,
+      confirmLabel: 'Delete field',
+      destructive: true
+    });
 
     if (!confirmed) {
       return;
@@ -303,13 +312,21 @@ export class OwnerDashboardComponent implements OnInit {
     this.changeStatus(booking, 'REJECTED');
   }
 
-  private changeStatus(booking: Booking, status: 'APPROVED' | 'REJECTED'): void {
+  private async changeStatus(booking: Booking, status: 'APPROVED' | 'REJECTED'): Promise<void> {
 
     if (this.updatingBookingId !== null || booking.status !== 'PENDING') {
       return;
     }
-    const action = status === 'APPROVED' ? 'Approve' : 'Reject';
-    if (!window.confirm(`${action} this booking for ${booking.fieldName}?`)) {
+    const approving = status === 'APPROVED';
+    const action = approving ? 'Approve' : 'Reject';
+    if (!await this.confirmation.confirm({
+      title: `${action} booking?`,
+      question: approving ? 'Confirm this time slot for the player.' : 'The player will see this request as rejected.',
+      entity: booking.fieldName || 'Field booking',
+      detail: `Booking #${booking.id} · Player #${booking.playerId} · ${this.formatDate(booking.bookingDate)} · ${this.formatTime(booking.startTime)} to ${this.formatTime(booking.endTime)}`,
+      confirmLabel: `${action} booking`,
+      destructive: !approving
+    })) {
       return;
     }
     this.actionError = '';
