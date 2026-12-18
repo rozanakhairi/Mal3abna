@@ -45,8 +45,15 @@ export class RegisterComponent {
 
     this.authService.register(this.user).subscribe({
 
-      next: () => {
-        // Sign the new account in straight away, then land on the page for its role
+      next: (account) => {
+        if (account.status === 'PENDING') {
+          this.isLoading = false;
+          this.router.navigate(['/login'], {
+            queryParams: { message: 'Owner account created. It is waiting for admin approval. You can sign in after it is approved.' }
+          });
+          return;
+        }
+        // Active accounts can sign in straight away.
         this.authService.login({
           email: this.user.email,
           password: this.user.password
