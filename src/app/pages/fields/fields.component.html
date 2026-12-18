@@ -60,6 +60,7 @@
       </span>
       <h3>We could not load the fields</h3>
       <p>{{ errorMessage }}</p>
+      <button class="btn-outline btn-sm" type="button" (click)="loadFields()">Try again</button>
     </div>
 
     <div class="fields-grid" *ngIf="!isLoading && !errorMessage">
@@ -72,11 +73,12 @@
         <div class="field-media">
 
           <img
-            *ngIf="field.imageUrl"
+            *ngIf="field.imageUrl?.trim()"
             [src]="field.imageUrl"
+          (error)="field.imageUrl = ''"
             [alt]="field.name">
 
-          <span *ngIf="!field.imageUrl" class="image-placeholder">
+          <span *ngIf="!field.imageUrl?.trim()" class="image-placeholder">
             <lucide-icon name="trophy" [size]="34"></lucide-icon>
           </span>
 
