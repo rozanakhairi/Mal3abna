@@ -6,6 +6,21 @@ import { Field } from '../../models/field.model';
 import { FieldService } from '../../services/field.service';
 import { BookingService } from '../../services/booking.service';
 import { AuthService } from '../../services/auth.service';
+import { ConfirmationDialogService } from '../../components/confirmation-dialog.component';
+
+/** One day in the booking date strip. */
+interface BookingDay {
+  value: string;
+  weekday: string;
+  dateLabel: string;
+}
+
+/** A chosen range of free slots, priced and ready to send. */
+interface SlotSelection {
+  start: string;
+  end: string;
+  hours: number;
+}
 
 @Component({
   selector: 'app-field-details',
@@ -20,10 +35,21 @@ export class FieldDetailsComponent implements OnInit {
   errorMessage = '';
   notFound = false;
 
-  // Booking form
+  // Booking: every half-hour slot of a day, from 08:00 to 23:00
+  readonly slotMinutes = 30;
+  readonly firstSlot = '08:00';
+  readonly lastSlotStart = '22:30';
+  readonly visibleDays = 14;
+
+  readonly slots: string[] = this.buildSlots();
+
+  days: BookingDay[] = [];
   bookingDate = '';
-  startTime = '';
-  endTime = '';
+  bookedIntervals: { start: number; end: number }[] = [];
+  isLoadingSlots = false;
+  slotsError = '';
+  selectedSlots: string[] = [];
+
   bookingMessage = '';
   bookingError = '';
   isBooking = false;
@@ -33,17 +59,19 @@ export class FieldDetailsComponent implements OnInit {
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
   });
 
-  get today(): string { return FieldDetailsComponent.cairoDateTime().date; }
-
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private fieldService: FieldService,
     private bookingService: BookingService,
-    private authService: AuthService
+    private authService: AuthService,
+    private confirmation: ConfirmationDialogService
   ) { }
 
   ngOnInit(): void {
+
+    this.days = this.buildDays();
+    this.bookingDate = this.days[0].value;
 
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -74,6 +102,7 @@ export class FieldDetailsComponent implements OnInit {
         }
 
         this.field = response;
+        this.loadBookedSlots();
       },
 
       error: (error: HttpErrorResponse) => {
@@ -90,30 +119,217 @@ export class FieldDetailsComponent implements OnInit {
     });
   }
 
-  /** Price for the chosen slot, or null while the times are not usable yet. */
-  get totalPrice(): number | null {
+  // ------------------------------------------------------------------ the day
 
-    if (!this.field || !this.startTime || !this.endTime) {
-      return null;
+  private buildDays(): BookingDay[] {
+
+    const today = FieldDetailsComponent.cairoDateTime().date;
+    const [year, month, day] = today.split('-').map(Number);
+    const days: BookingDay[] = [];
+
+    for (let index = 0; index < this.visibleDays; index++) {
+
+      const date = new Date(Date.UTC(year, month - 1, day + index));
+      const value = date.toISOString().slice(0, 10);
+
+      days.push({
+        value,
+        weekday: index === 0 ? 'Today' : index === 1 ? 'Tomorrow'
+          : date.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' }),
+        dateLabel: date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+      });
     }
 
-    const start = this.toMinutes(this.startTime);
-    const end = this.toMinutes(this.endTime);
-
-    if (start === null || end === null || end <= start) {
-      return null;
-    }
-
-    return Math.round(((end - start) / 60) * this.field.pricePerHour);
+    return days;
   }
 
-  book(): void {
-    if (this.isBooking) { return; }
+  selectDay(value: string): void {
+
+    if (value === this.bookingDate) {
+      return;
+    }
+
+    this.bookingDate = value;
+    this.selectedSlots = [];
+    this.bookingError = '';
+    this.loadBookedSlots();
+  }
+
+  // ----------------------------------------------------------------- the slots
+
+  private buildSlots(): string[] {
+
+    const slots: string[] = [];
+    const first = this.toMinutes(this.firstSlot) ?? 0;
+    const last = this.toMinutes(this.lastSlotStart) ?? 0;
+
+    for (let minutes = first; minutes <= last; minutes += this.slotMinutes) {
+      slots.push(this.toTime(minutes));
+    }
+
+    return slots;
+  }
+
+  loadBookedSlots(): void {
+
+    if (!this.field) {
+      return;
+    }
+
+    const fieldId = this.field.id;
+    const date = this.bookingDate;
+
+    this.isLoadingSlots = true;
+    this.slotsError = '';
+
+    this.bookingService.getBookedSlots(fieldId, date).subscribe({
+
+      next: (response) => {
+
+        // Ignore a late answer for a day the visitor has already moved away from.
+        if (!this.field || this.field.id !== fieldId || this.bookingDate !== date) {
+          return;
+        }
+
+        this.isLoadingSlots = false;
+        this.bookedIntervals = (Array.isArray(response) ? response : [])
+          .map(slot => ({
+            start: this.toMinutes(String(slot?.startTime ?? '')),
+            end: this.toMinutes(String(slot?.endTime ?? ''))
+          }))
+          .filter(slot => slot.start !== null && slot.end !== null && slot.end > slot.start)
+          .map(slot => ({ start: slot.start as number, end: slot.end as number }));
+      },
+
+      error: () => {
+        if (!this.field || this.field.id !== fieldId || this.bookingDate !== date) {
+          return;
+        }
+        this.isLoadingSlots = false;
+        this.bookedIntervals = [];
+        this.slotsError = 'Could not load the times already booked. Refresh the page before booking.';
+      }
+
+    });
+  }
+
+  slotState(time: string): 'available' | 'booked' | 'past' {
+
+    const start = this.toMinutes(time) ?? 0;
+    const end = start + this.slotMinutes;
+
+    if (this.bookedIntervals.some(interval => start < interval.end && interval.start < end)) {
+      return 'booked';
+    }
+
+    const now = FieldDetailsComponent.cairoDateTime();
+
+    if (this.bookingDate === now.date && start <= (this.toMinutes(now.time) ?? 0)) {
+      return 'past';
+    }
+
+    return 'available';
+  }
+
+  isSelected(time: string): boolean {
+    return this.selectedSlots.indexOf(time) !== -1;
+  }
+
+  toggleSlot(time: string): void {
+
+    if (this.slotState(time) !== 'available') {
+      return;
+    }
 
     this.bookingMessage = '';
     this.bookingError = '';
 
-    if (!this.field || !this.field.available) {
+    if (this.isSelected(time)) {
+      const remaining = this.selectedSlots.filter(value => value !== time);
+      // Dropping a slot in the middle would leave a gap, so keep only the clicked one.
+      this.selectedSlots = this.isContiguous(remaining) ? remaining : [time];
+      return;
+    }
+
+    const next = [...this.selectedSlots, time];
+    // Only neighbouring slots may be added; a jump starts a new selection.
+    this.selectedSlots = this.isContiguous(next) ? next : [time];
+  }
+
+  private isContiguous(times: string[]): boolean {
+
+    if (times.length <= 1) {
+      return true;
+    }
+
+    const indexes = times.map(time => this.slots.indexOf(time)).sort((a, b) => a - b);
+
+    return indexes.every((value, index) => index === 0 || value === indexes[index - 1] + 1);
+  }
+
+  get selectedRange(): SlotSelection | null {
+
+    if (this.selectedSlots.length === 0) {
+      return null;
+    }
+
+    const indexes = this.selectedSlots.map(time => this.slots.indexOf(time)).sort((a, b) => a - b);
+    const start = this.slots[indexes[0]];
+    const lastStart = this.slots[indexes[indexes.length - 1]];
+
+    return {
+      start,
+      end: this.toTime((this.toMinutes(lastStart) ?? 0) + this.slotMinutes),
+      hours: (indexes.length * this.slotMinutes) / 60
+    };
+  }
+
+  get totalPrice(): number | null {
+
+    const range = this.selectedRange;
+
+    if (!this.field || !range) {
+      return null;
+    }
+
+    return Math.round(range.hours * this.field.pricePerHour);
+  }
+
+  durationLabel(hours: number): string {
+
+    if (hours === 0.5) {
+      return '30 minutes';
+    }
+
+    return hours === 1 ? '1 hour' : `${hours} hours`;
+  }
+
+  formatTime(time: string): string {
+
+    const minutes = this.toMinutes(time);
+
+    if (minutes === null) {
+      return time;
+    }
+
+    const hour = Math.floor(minutes / 60) % 24;
+    const suffix = hour >= 12 ? 'PM' : 'AM';
+
+    return `${hour % 12 === 0 ? 12 : hour % 12}:${String(minutes % 60).padStart(2, '0')} ${suffix}`;
+  }
+
+  // ---------------------------------------------------------------- booking it
+
+  async book(): Promise<void> {
+
+    if (this.isBooking || !this.field) {
+      return;
+    }
+
+    this.bookingMessage = '';
+    this.bookingError = '';
+
+    if (!this.field.available) {
       return;
     }
 
@@ -124,34 +340,40 @@ export class FieldDetailsComponent implements OnInit {
       return;
     }
 
-    if (!this.bookingDate || !this.startTime || !this.endTime) {
-      this.bookingError = 'Please choose a date, a start time and an end time.';
+    const range = this.selectedRange;
+
+    if (!range) {
+      this.bookingError = 'Pick at least one free slot first.';
       return;
     }
 
-    const now = FieldDetailsComponent.cairoDateTime();
-    if (this.bookingDate < now.date || (this.bookingDate === now.date && this.startTime <= now.time)) {
-      this.bookingError = 'Choose a time that has not passed (Egypt time).';
+    if (this.slotState(range.start) !== 'available') {
+      this.bookingError = 'That time is no longer free. Pick another slot.';
       return;
     }
 
-    const start = this.toMinutes(this.startTime);
-    const end = this.toMinutes(this.endTime);
+    const confirmed = await this.confirmation.confirm({
+      title: 'Send this booking request?',
+      question: `${this.field.name} sends it to the owner, who confirms it.`,
+      entity: `${this.formatTime(range.start)} to ${this.formatTime(range.end)}`,
+      detail: `${this.bookingDate} · ${this.durationLabel(range.hours)} · ${this.totalPrice} EGP`,
+      confirmLabel: 'Send request'
+    });
 
-    if (start === null || end === null || end <= start) {
-      this.bookingError = 'The end time must be after the start time.';
+    if (!confirmed || !this.field) {
       return;
     }
 
     this.isBooking = true;
     const requestToken = this.authService.getToken();
+    const fieldId = this.field.id;
 
     // The backend takes the player from the token, so no playerId is sent
     this.bookingService.createBooking({
-      fieldId: this.field.id,
+      fieldId,
       bookingDate: this.bookingDate,
-      startTime: this.startTime,
-      endTime: this.endTime
+      startTime: range.start,
+      endTime: range.end
     }).subscribe({
 
       next: (booking) => {
@@ -162,14 +384,17 @@ export class FieldDetailsComponent implements OnInit {
         }
         this.authService.rememberBookingPlayerId(booking.playerId, requestToken);
         this.bookingMessage = 'Booking request sent. Follow its status in My Bookings.';
-        this.startTime = '';
-        this.endTime = '';
+        this.selectedSlots = [];
+        this.loadBookedSlots();
       },
 
       error: (error: HttpErrorResponse) => {
         this.isBooking = false;
         if (error.status === 409 && error.error?.message === 'Field is not available' && this.field) {
           this.field = { ...this.field, available: false };
+        } else if (error.status === 409) {
+          // Someone took the slot between loading the day and sending the request.
+          this.loadBookedSlots();
         } else if (error.status === 404) {
           this.field = null;
           this.notFound = true;
@@ -188,7 +413,7 @@ export class FieldDetailsComponent implements OnInit {
 
     if (error.status === 409) {
       return error.error?.message === 'This field is already booked at this time'
-        ? 'This field is already booked at that time. Please pick another slot.'
+        ? 'Someone took that slot a moment ago. Pick another one.'
         : 'That slot could not be booked. Refresh the field before trying again.';
     }
 
@@ -201,11 +426,13 @@ export class FieldDetailsComponent implements OnInit {
     }
 
     if (error.status === 400) {
-      return 'Please check the date and the times you entered.';
+      return 'Please check the date and the times you picked.';
     }
 
     return 'The booking could not be sent. Please try again.';
   }
+
+  // ------------------------------------------------------------------ helpers
 
   private toMinutes(value: string): number | null {
 
@@ -223,6 +450,10 @@ export class FieldDetailsComponent implements OnInit {
     }
 
     return hours * 60 + minutes;
+  }
+
+  private toTime(minutes: number): string {
+    return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
   }
 
   private static cairoDateTime(): { date: string; time: string } {
