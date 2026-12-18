@@ -1,183 +1,234 @@
 <!-- Hero Section -->
 <section class="hero">
 
-  <div class="hero-content">
+  <div class="container hero-inner">
 
-    <span class="hero-tag">WELCOME TO MALABNA</span>
+    <div class="hero-copy">
 
-    <h1>
-      Find Your Field.<br>
-      <span>Play Your Game.</span>
-    </h1>
+      <span class="hero-badge">
+        <span class="dot"></span>
+        Now booking in Assiut
+      </span>
 
-    <p>
-      Discover the best sports fields around you
-      and book your next game بسهولة.
-    </p>
+      <h1>
+        Your next game
+        <span>starts here.</span>
+      </h1>
 
-    <a routerLink="/fields" class="hero-btn">
-      Explore Fields
-      <lucide-icon name="arrow-right" [size]="18"></lucide-icon>
-    </a>
+      <p class="hero-lead">
+        Football, padel, tennis and basketball pitches across Assiut.
+        Pick a field, choose your hour and send a booking request.
+      </p>
 
-  </div>
+      <div class="hero-actions">
+        <a routerLink="/fields" class="btn-primary">
+          Browse fields
+          <lucide-icon name="arrow-right" [size]="18"></lucide-icon>
+        </a>
 
-  <div class="hero-image">
-    <img
-      src="assets/hero-field.jpg"
-      alt="Football field at night">
+        <a routerLink="/register" class="btn-outline hero-secondary">
+          Create an account
+        </a>
+      </div>
+
+      <ul class="hero-facts">
+        <li>
+          <strong>1 hour</strong>
+          <span>minimum booking</span>
+        </li>
+        <li>
+          <strong>From 80 EGP</strong>
+          <span>per hour</span>
+        </li>
+        <li>
+          <strong>Owner approved</strong>
+          <span>every request</span>
+        </li>
+      </ul>
+
+    </div>
+
+    <div class="hero-media">
+      <img
+        src="assets/hero-field.jpg"
+        alt="Football field at night">
+
+      <div class="hero-float">
+        <span class="hero-float-label">Tonight</span>
+        <strong>18:00 - 23:00</strong>
+        <span class="hero-float-note">Slots open on most pitches</span>
+      </div>
+    </div>
+
   </div>
 
 </section>
 
 
 <!-- Featured Fields Section -->
-<section class="featured-section">
+<section class="section">
+  <div class="container">
 
-  <div class="section-heading">
+    <div class="section-head">
 
-    <div>
-      <span class="section-tag">DISCOVER</span>
-      <h2>Featured Fields</h2>
-      <p>Find the perfect place for your next game.</p>
+      <div>
+        <span class="eyebrow">Discover</span>
+        <h2>Featured fields</h2>
+        <p>Hand-picked pitches that are ready for your next game.</p>
+      </div>
+
+      <a routerLink="/fields" class="btn-ghost btn-sm view-all">
+        View all fields
+        <lucide-icon name="arrow-right" [size]="16"></lucide-icon>
+      </a>
+
     </div>
 
-    <a routerLink="/fields" class="view-all">
-      View All Fields
-      <lucide-icon name="arrow-right" [size]="16"></lucide-icon>
-    </a>
+    <!-- Loading Message -->
+    <p class="loading-line" *ngIf="isLoading">
+      <span class="spinner"></span> Loading fields...
+    </p>
 
-  </div>
+    <!-- Error Message -->
+    <div class="state state-error" *ngIf="!isLoading && errorMessage">
+      <span class="state-icon">
+        <lucide-icon name="circle-alert" [size]="24"></lucide-icon>
+      </span>
+      <h3>We could not load the fields</h3>
+      <p>{{ errorMessage }}</p>
+    </div>
 
+    <!-- Fields Cards -->
+    <div class="fields-grid" *ngIf="!isLoading && !errorMessage && featuredFields.length > 0">
 
-  <!-- Loading Message -->
-  <p class="loading-message" *ngIf="isLoading">
-    <span class="spinner"></span> Loading fields...
-  </p>
+      <a
+        class="field-card"
+        *ngFor="let field of featuredFields"
+        [routerLink]="['/field-details', field.id]">
 
-  <!-- Error Message -->
-  <p class="error-message" *ngIf="errorMessage">
-    {{ errorMessage }}
-  </p>
+        <div class="field-media">
 
-  <!-- Fields Cards -->
-  <div class="fields-grid" *ngIf="!isLoading && featuredFields.length > 0">
+          <img
+            *ngIf="field.imageUrl"
+            [src]="field.imageUrl"
+            [alt]="field.name">
 
-    <a
-      class="field-card"
-      *ngFor="let field of featuredFields"
-      [routerLink]="['/field-details', field.id]">
+          <div class="image-placeholder" *ngIf="!field.imageUrl">
+            <lucide-icon name="trophy" [size]="34"></lucide-icon>
+          </div>
 
-      <div class="field-image">
+          <span class="badge badge-available">Available</span>
 
-        <img
-          *ngIf="field.imageUrl"
-          [src]="field.imageUrl"
-          [alt]="field.name">
-
-        <div class="no-image" *ngIf="!field.imageUrl">
-          <lucide-icon name="trophy" [size]="40"></lucide-icon>
         </div>
 
-        <span class="available-badge">Available</span>
+        <div class="field-body">
 
-      </div>
+          <span class="chip">{{ sportLabel(field) }}</span>
 
-      <div class="field-info">
+          <h3 class="field-title">{{ field.name }}</h3>
 
-        <span class="sport-type">
-          {{ sportLabel(field) }}
-        </span>
-
-        <h3>{{ field.name }}</h3>
-
-        <p class="field-location">
-          <lucide-icon name="map-pin" [size]="15"></lucide-icon>
-          {{ field.location }}
-        </p>
-
-        <div class="field-bottom">
-
-          <p class="field-price">
-            {{ field.pricePerHour }} EGP
-            <span>/ hour</span>
+          <p class="field-location">
+            <lucide-icon name="map-pin" [size]="15"></lucide-icon>
+            {{ field.location }}
           </p>
 
-          <span class="book-btn">
-            Book Now
-          </span>
+          <div class="field-foot">
+
+            <p class="field-price">
+              {{ field.pricePerHour }} EGP <span>/ hour</span>
+            </p>
+
+            <span class="field-link">
+              Details
+              <lucide-icon name="arrow-right" [size]="15"></lucide-icon>
+            </span>
+
+          </div>
 
         </div>
 
-      </div>
+      </a>
 
-    </a>
+    </div>
+
+    <!-- Empty State -->
+    <div
+      class="state"
+      *ngIf="!isLoading && !errorMessage && featuredFields.length === 0">
+
+      <span class="state-icon">
+        <lucide-icon name="trophy" [size]="24"></lucide-icon>
+      </span>
+
+      <h3>No fields listed yet</h3>
+      <p>New pitches are added every week. Check back soon to book your first game.</p>
+
+    </div>
 
   </div>
-
-  <!-- Empty State -->
-  <div
-    class="empty-fields"
-    *ngIf="!isLoading && !errorMessage && featuredFields.length === 0">
-
-    <h3>No Available Fields Yet</h3>
-
-    <p>Check back later to discover new fields.</p>
-
-  </div>
-
 </section>
 
 
 <!-- How It Works Section -->
 <section class="how-section">
+  <div class="container">
 
-  <div class="how-heading">
-    <span class="section-tag">SIMPLE PROCESS</span>
-    <h2>How It Works</h2>
-    <p>Book your favorite sports field in three easy steps.</p>
+    <div class="how-heading">
+      <span class="eyebrow">How it works</span>
+      <h2>Three steps to kick-off</h2>
+      <p>From finding a pitch to shaking hands before the first whistle.</p>
+    </div>
+
+    <div class="steps-grid">
+
+      <div class="step-card">
+        <span class="step-number">01</span>
+        <div class="step-icon">
+          <lucide-icon name="search" [size]="22"></lucide-icon>
+        </div>
+        <h3>Find a field</h3>
+        <p>Browse pitches by sport and area, then open the one that fits your game.</p>
+      </div>
+
+      <div class="step-card">
+        <span class="step-number">02</span>
+        <div class="step-icon">
+          <lucide-icon name="calendar-days" [size]="22"></lucide-icon>
+        </div>
+        <h3>Book your hour</h3>
+        <p>Pick a date and time, check the price and send your request in one tap.</p>
+      </div>
+
+      <div class="step-card">
+        <span class="step-number">03</span>
+        <div class="step-icon">
+          <lucide-icon name="trophy" [size]="22"></lucide-icon>
+        </div>
+        <h3>Play the game</h3>
+        <p>The owner confirms your slot and the pitch is yours for the hour.</p>
+      </div>
+
+    </div>
+
   </div>
-
-  <div class="steps-grid">
-
-    <div class="step-card">
-      <div class="step-icon">
-        <lucide-icon name="search" [size]="24"></lucide-icon>
-      </div>
-      <h3>Find a Field</h3>
-      <p>Explore available sports fields and choose your favorite one.</p>
-    </div>
-
-    <div class="step-card">
-      <div class="step-icon">
-        <lucide-icon name="calendar-days" [size]="24"></lucide-icon>
-      </div>
-      <h3>Book Your Time</h3>
-      <p>Select your preferred date and time and send your booking request.</p>
-    </div>
-
-    <div class="step-card">
-      <div class="step-icon">
-        <lucide-icon name="trophy" [size]="24"></lucide-icon>
-      </div>
-      <h3>Enjoy Your Game</h3>
-      <p>Wait for confirmation and get ready to play with your friends.</p>
-    </div>
-
-  </div>
-
 </section>
 
 
 <!-- Call To Action -->
-<section class="cta-section">
+<section class="cta-wrap">
+  <div class="container">
+    <div class="cta-section">
 
-  <h2>Ready for Your Next Game?</h2>
+      <div>
+        <h2>Ready for your next game?</h2>
+        <p>Find a field near you and lock in your slot in under a minute.</p>
+      </div>
 
-  <p>Find your field and make every game unforgettable.</p>
+      <a routerLink="/fields" class="btn-primary">
+        Explore fields
+        <lucide-icon name="arrow-right" [size]="18"></lucide-icon>
+      </a>
 
-  <a routerLink="/fields" class="cta-btn">
-    Explore Fields
-  </a>
-
+    </div>
+  </div>
 </section>
