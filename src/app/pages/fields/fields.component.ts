@@ -1,6 +1,7 @@
-
 import { Component, OnInit } from '@angular/core';
-import { Field, FieldService } from '../../services/field.service';
+
+import { Field } from '../../models/field.model';
+import { FieldService } from '../../services/field.service';
 
 @Component({
   selector: 'app-fields',
@@ -9,10 +10,9 @@ import { Field, FieldService } from '../../services/field.service';
 })
 export class FieldsComponent implements OnInit {
 
-  searchText: string = '';
-  selectedSport: string = '';
+  searchText = '';
+  selectedSport = '';
 
-  // Store fields returned from the backend
   fields: Field[] = [];
 
   isLoading = false;
@@ -24,37 +24,70 @@ export class FieldsComponent implements OnInit {
     this.loadFields();
   }
 
-  // Get all fields from the backend
-  loadFields() {
+  loadFields(): void {
+
     this.isLoading = true;
     this.errorMessage = '';
 
     this.fieldService.getAllFields().subscribe({
+
       next: (response) => {
-        this.fields = response;
+        this.fields = response || [];
         this.isLoading = false;
       },
-      error: (error) => {
+
+      error: () => {
         this.errorMessage = 'Unable to load fields. Please try again later.';
         this.isLoading = false;
-        console.log('Fields Error:', error);
+      }
+
+    });
+  }
+
+  // Sports that actually appear in the data, instead of a hardcoded list
+  get sports(): string[] {
+
+    const found: string[] = [];
+
+    this.fields.forEach(field => {
+      const sport = field.sportType;
+
+      if (sport && found.indexOf(sport) === -1) {
+        found.push(sport);
       }
     });
+
+    return found.sort();
   }
 
-  // Filter fields by name and sport type
+  // Search across name, location and sport type
   get filteredFields(): Field[] {
+
+    const term = this.searchText.trim().toLowerCase();
+
     return this.fields.filter(field => {
 
-      const matchesName = field.name
-        .toLowerCase()
-        .includes(this.searchText.toLowerCase());
+      const name = (field.name || '').toLowerCase();
+      const location = (field.location || '').toLowerCase();
+      const sport = (field.sportType || '').toLowerCase();
 
-      const matchesSport = this.selectedSport === '' ||
-        field.sportType.toLowerCase() === this.selectedSport.toLowerCase();
+      const matchesTerm = !term ||
+        name.indexOf(term) !== -1 ||
+        location.indexOf(term) !== -1 ||
+        sport.indexOf(term) !== -1;
 
-      return matchesName && matchesSport;
+      const matchesSport = !this.selectedSport ||
+        sport === this.selectedSport.toLowerCase();
+
+      return matchesTerm && matchesSport;
     });
   }
 
+  get availableCount(): number {
+    return this.fields.filter(field => field.available === true).length;
+  }
+
+  sportLabel(field: Field): string {
+    return field.sportType ? field.sportType.toUpperCase() : 'SPORT';
+  }
 }
