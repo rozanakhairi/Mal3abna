@@ -32,8 +32,12 @@ export class FieldsComponent implements OnInit {
     this.fieldService.getAllFields().subscribe({
 
       next: (response) => {
-        this.fields = response || [];
         this.isLoading = false;
+        if (!Array.isArray(response)) {
+          this.errorMessage = 'The server did not return a field list. Try again.';
+          return;
+        }
+        this.fields = response;
       },
 
       error: () => {
