@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, finalize, map, shareReplay } from 'rxjs/operators';
 
 import { environment } from '../../environments/environment';
 import {
@@ -31,6 +31,8 @@ export class AuthService {
   private currentUser = new BehaviorSubject<CurrentUser | null>(this.readStoredUser());
   currentUser$ = this.currentUser.asObservable();
 
+  private profileRequest?: { token: string; result: Observable<CurrentUser | null> };
+
   constructor(private http: HttpClient) { }
 
   // ---------------------------------------------------------------- API calls
@@ -43,37 +45,56 @@ export class AuthService {
     return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, user);
   }
 
-  /**
-   * Fill in the parts of the profile the login response does not carry.
-   * Order: login response, then the JWT payload, then GET /api/users/me.
-   * If none of them knows the id or the name, they stay empty - nothing is invented.
-   */
-  refreshProfile(): void {
+  /** Recover profile fields for sessions saved before login returned them. */
+  refreshProfile(force = false): Observable<CurrentUser | null> {
+    const token = this.getToken();
     const stored = this.readStoredUser();
 
-    if (!stored) {
-      this.currentUser.next(null);
-      return;
+    if (!token || !stored) {
+      return of(null);
     }
 
-    if (stored.id !== null && stored.fullName) {
-      this.currentUser.next(stored);
-      return;
+    if (!force && stored.id !== null && stored.fullName) {
+      return of(stored);
     }
 
-    this.http.get<UserResponse>(`${this.apiUrl}/users/me`)
-      .pipe(catchError(() => of(null)))
-      .subscribe(profile => {
+    if (this.profileRequest?.token === token) {
+      return this.profileRequest.result;
+    }
+
+    const result = this.http.get<UserResponse>(`${this.apiUrl}/users/me`).pipe(
+      map(profile => {
+        // Ignore a response from a session that has since signed out or switched accounts.
+        if (token !== this.getToken()) {
+          return null;
+        }
         const merged: CurrentUser = {
-          id: stored.id !== null ? stored.id : (profile ? profile.id : null),
-          email: stored.email || (profile ? profile.email : ''),
-          role: (stored.role || (profile ? profile.role : '')).toUpperCase(),
-          fullName: stored.fullName ? stored.fullName : (profile ? profile.fullName : null)
+          id: profile.id,
+          email: profile.email,
+          role: profile.role.toUpperCase(),
+          fullName: profile.fullName
         };
-
         this.persist(merged);
         this.currentUser.next(merged);
-      });
+        return merged;
+      }),
+      finalize(() => {
+        if (this.profileRequest?.result === result) {
+          this.profileRequest = undefined;
+        }
+      }),
+      shareReplay(1)
+    );
+    this.profileRequest = { token, result };
+    return result;
+  }
+
+  resolveUserId(): Observable<number | null> {
+    const id = this.getUserId();
+    return id !== null ? of(id) : this.refreshProfile().pipe(
+      map(user => user?.id ?? null),
+      catchError(() => of(null))
+    );
   }
 
   // ------------------------------------------------------------ session state
@@ -99,7 +120,7 @@ export class AuthService {
     this.currentUser.next(user);
 
     if (user.id === null || !user.fullName) {
-      this.refreshProfile();
+      this.refreshProfile().pipe(catchError(() => of(null))).subscribe();
     }
   }
 
@@ -134,7 +155,7 @@ export class AuthService {
       return null;
     }
     const parsed = Number(raw);
-    return isNaN(parsed) ? null : parsed;
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
   }
 
   getFullName(): string | null {
